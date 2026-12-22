@@ -17,26 +17,46 @@ import wheel_isa_check as wic
 SSE = b"\x66\x0f\x6f\x00"  # movdqa
 AVX2 = b"\xc5\xfc\x28\x00"  # vmovaps ymm
 AVX512 = b"\x62\xf1\x7e\x48\x6f\x00"  # vmovdqu32 zmm
-CPUID_XGETBV = b"\x0f\xa2\x0f\x01\xd0"
+CPUID = b"\x0f\xa2"
+XGETBV = b"\x0f\x01\xd0"
+CPUID_XGETBV = CPUID + XGETBV
+# One instruction per entry: (hex bytes, class). Shared verbatim with check.test.mjs.
+GOLDEN = [
+    ("55", ""), ("4889e5", ""), ("4883ec20", ""), ("488b042578563412", ""),
+    ("48b88877665544332211", ""), ("66b83412", ""), ("f6050000000001", ""), ("f7d8", ""),
+    ("e800000000", ""), ("0f8400000000", ""), ("662e0f1f840000000000", ""), ("f30f1efa", ""),
+    ("c5f877", ""), ("c4e278f2c1", ""), ("c5f890c8", "mask"), ("62f17c4858c1", "evex"),
+    ("62f37d4825c1ff", "evex"), ("c5fc58c1", "vex"), ("c4e37d06c120", "vex"), ("c5f9d6442410", "vex"),
+    ("660f3a0fc104", "legacy"), ("660f3800c1", "legacy"), ("0f58c1", "legacy"), ("f20f104c2408", "legacy"),
+    ("0fa2", "cpuid"), ("0f01d0", "xgetbv"), ("c3", ""),
+]
 AX = 0x6  # SHF_ALLOC | SHF_EXECINSTR
 SO = "demo/_native.cpython-312-x86_64-linux-gnu.so"
 WHL = "demo-1.0-cp312-cp312-manylinux_2_17_x86_64.whl"
 
 
-def make_elf64(code, ifunc: bool = False, glibc=("GLIBC_2.17",), segment: bool = False) -> bytes:
-    """Build an ELF64 x86-64 .so. `code` is .text bytes or a list of (name, bytes, sh_flags)."""
+def make_elf64(code, ifunc: bool = False, glibc=("GLIBC_2.17",), segment: bool = False,
+               irelative: int = 0, imports=()) -> bytes:
+    """Build an ELF64 x86-64 .so. `code` is .text bytes or a list of (name, bytes, sh_flags).
+
+    irelative adds a .rela.plt with that many R_X86_64_IRELATIVE entries (after one R_X86_64_RELATIVE);
+    imports adds undefined dynamic symbols with those names.
+    """
     if isinstance(code, bytes):
         code = [(".text", code, AX)]
     dynstr = bytearray(b"\x00")
     offsets = {}
-    for s in ("PyInit_demo", *glibc):
+    for s in ("PyInit_demo", *glibc, *imports):
         offsets[s] = len(dynstr)
         dynstr += s.encode() + b"\x00"
 
     dynsym = bytearray(24 * (3 if ifunc else 2))
-    struct.pack_into("<IB", dynsym, 24, offsets["PyInit_demo"], 0x12)
+    struct.pack_into("<IBBH", dynsym, 24, offsets["PyInit_demo"], 0x12, 0, 1)
     if ifunc:
-        struct.pack_into("<IB", dynsym, 48, offsets["PyInit_demo"], 0x1A)
+        struct.pack_into("<IBBH", dynsym, 48, offsets["PyInit_demo"], 0x1A, 0, 1)
+    for name in imports:
+        dynsym += struct.pack("<IBBHQQ", offsets[name], 0x10, 0, 0, 0, 0)
+    rela = struct.pack("<QQq", 0x1000, 8, 0) + b"".join(struct.pack("<QQq", 0x2000 + 8 * i, 37, 0x400) for i in range(irelative))
 
     verneed = bytearray(struct.pack("<HHIII", 1, len(glibc), 0, 16, 0))
     for i, g in enumerate(glibc):
@@ -50,6 +70,8 @@ def make_elf64(code, ifunc: bool = False, glibc=("GLIBC_2.17",), segment: bool =
         (".dynstr", 3, 2, bytes(dynstr), 0, 0),
         (".gnu.version_r", 0x6FFFFFFE, 2, bytes(verneed), n + 2, 0),
     ]
+    if irelative:
+        sections.append((".rela.plt", 4, 2, rela, n + 1, 24))
     names = bytearray()
     name_offs = []
     for name in [s[0] for s in sections] + [".shstrtab"]:
@@ -141,6 +163,98 @@ class TestV010Behaviour(WheelCase):
         self.assertEqual((rep["verdict"], rep["skipped_siblings"]), ("flagged", 0))
 
 
+class TestDecoder(unittest.TestCase):
+    def test_golden_instruction_stream_lengths_and_classes(self):
+        code = bytes.fromhex("".join(h for h, _ in GOLDEN))
+        stats = wic.scan_x86_64_code(code)
+        kinds = [k for _, k in GOLDEN]
+        self.assertEqual((stats["insn_count"], stats["invalid_count"]), (len(GOLDEN), 0))
+        self.assertEqual(stats["legacy_total"], kinds.count("legacy"))
+        self.assertEqual(stats["vex_total"], kinds.count("vex"))
+        self.assertEqual(stats["evex_total"], kinds.count("evex") + kinds.count("mask"))
+        self.assertEqual(stats["mask_total"], kinds.count("mask"))
+        self.assertEqual((stats["cpuid_count"], stats["xgetbv_count"]), (1, 1))
+        # Every suffix that starts on an instruction boundary decodes to the remaining instructions.
+        offset = 0
+        for k, (h, _) in enumerate(GOLDEN):
+            self.assertEqual(wic.scan_x86_64_code(code[offset:])["insn_count"], len(GOLDEN) - k, h)
+            offset += len(h) // 2
+
+    def test_vex_evex_lookalike_bytes_in_immediates_and_displacements_are_not_counted(self):
+        # v0.2.0 matched raw bytes and reported 3 x 40 "AVX/AVX-512 instructions" here.
+        lookalikes = (
+            bytes.fromhex("b862f17c48")            # mov eax, 0x487cf162      (EVEX-like immediate)
+            + bytes.fromhex("488d0562f17d48")      # lea rax, [rip+0x487df162] (EVEX-like displacement)
+            + bytes.fromhex("b8c5fc2800")          # mov eax, 0x0028fcc5      (VEX-like immediate)
+        )
+        stats = wic.scan_x86_64_code(SSE * 40 + lookalikes * 40)
+        self.assertEqual((stats["vex_total"], stats["evex_total"], stats["invalid_count"]), (0, 0, 0))
+        self.assertEqual((stats["legacy_total"], stats["insn_count"]), (40, 160))
+
+    def test_truncated_tail_and_invalid_opcodes_do_not_crash_or_count(self):
+        for tail in (b"\x62", b"\x62\xf1\x7c", b"\xc5\xfc", b"\xc4\xe2", b"\x0f", b"\x66\x0f\x38", b"\x48", b"\xe8\x00"):
+            stats = wic.scan_x86_64_code(SSE * 3 + tail)
+            self.assertEqual((stats["legacy_total"], stats["vex_total"], stats["evex_total"]), (3, 0, 0), tail)
+        stats = wic.scan_x86_64_code(b"\x06\x62\x00\x00\x00\x00\x00" + AVX2)  # push es is invalid in 64-bit mode
+        self.assertGreaterEqual(stats["invalid_count"], 2)
+
+    def test_ratio_is_rounded_half_up_with_integers(self):
+        stats = wic._with_totals({"vex_total": 1, "evex_total": 0, "legacy_total": 7})
+        self.assertEqual(stats["modern_ratio"], 0.125)
+        stats = wic._with_totals({"vex_total": 12345, "evex_total": 0, "legacy_total": 87655})
+        self.assertEqual(stats["modern_ratio"], 0.1235)  # 0.12345 rounds up; round() would give 0.1234 or 0.1235
+
+
+class TestDispatchEvidence(WheelCase):
+    LOCALIZED = SSE * 90 + AVX512 * 12  # 12 real EVEX instructions in baseline code
+
+    def test_irelative_relocation_counts_as_dispatch(self):
+        self.assertEqual(self.analyze(make_elf64(self.LOCALIZED))["verdict"], "warning")
+        rep = self.analyze(make_elf64(self.LOCALIZED, irelative=3))
+        member = rep["members"][0]
+        self.assertEqual((rep["verdict"], member["irelative_count"], member["ifunc_count"]), ("clean", 3, 0))
+        self.assertIn("IRELATIVE=3", member["reason"])
+
+    def test_imported_cpu_feature_symbol_counts_as_dispatch(self):
+        rep = self.analyze(make_elf64(self.LOCALIZED, imports=("__cpu_model", "memcpy")))
+        member = rep["members"][0]
+        self.assertEqual((rep["verdict"], member["cpu_feature_imports"]), ("clean", ["__cpu_model"]))
+        self.assertEqual(self.analyze(make_elf64(self.LOCALIZED, imports=("memcpy",)))["verdict"], "warning")
+
+    def test_avx_majority_without_os_guard_is_a_warning_even_with_cpuid(self):
+        body = AVX2 * 78 + SSE * 22  # 78 % VEX: below the 80 % widespread rule
+        whl = self.wheel({SO: make_elf64(CPUID * 5 + body)})
+        rep = wic.analyze_path(whl)
+        self.assertEqual((rep["verdict"], rep["members"][0]["rule"]), ("warning", "avx-without-os-guard"))
+        self.assertIn("XGETBV=0", rep["members"][0]["reason"])
+        self.assertEqual(self.run_cli(whl)[0], 0)
+        self.assertEqual(self.run_cli("--fail-on-warning", whl)[0], 1)
+        for guarded in (
+            make_elf64(CPUID + XGETBV + body),
+            make_elf64(CPUID + body, ifunc=True),
+            make_elf64(CPUID + body, irelative=1),
+            make_elf64(CPUID + body, imports=("__cpu_model",)),
+        ):
+            self.assertEqual(self.analyze(guarded)["verdict"], "clean")
+
+    def test_cpuid_only_dispatch_below_75_percent_stays_clean(self):
+        rep = self.analyze(make_elf64(CPUID * 3 + AVX2 * 62 + SSE * 38))
+        self.assertEqual(rep["verdict"], "clean")
+        rep = self.analyze(make_elf64(AVX2 * 20 + SSE * 5))  # 80 % but only 20 VEX instructions
+        self.assertEqual(rep["verdict"], "clean")
+
+    def test_os_guard_never_downgrades_a_widespread_flag(self):
+        rep = self.analyze(make_elf64(CPUID_XGETBV + AVX2 * 95 + SSE * 5, ifunc=True, irelative=2, imports=("__cpu_model",)))
+        self.assertEqual((rep["verdict"], rep["members"][0]["rule"]), ("flagged", "widespread-avx"))
+
+    def test_sarif_reports_the_new_rule_as_warning(self):
+        self.wheel({SO: make_elf64(CPUID + AVX2 * 78 + SSE * 22)})
+        code, out, _ = self.run_cli(self.dir, "--sarif", "-")
+        results = json.loads(out)["runs"][0]["results"]
+        self.assertEqual(code, 0)
+        self.assertEqual([(r["ruleId"], r["level"]) for r in results], [("avx-without-os-guard", "warning")])
+
+
 class TestGlibc(WheelCase):
     def test_mismatch_uses_numeric_version_order(self):
         whl = self.wheel({SO: make_elf64(SSE * 50, glibc=["GLIBC_2.9", "GLIBC_2.28", "GLIBC_PRIVATE"])})
@@ -201,7 +315,7 @@ class TestMalformedElf(WheelCase):
         elf = strip_section_headers(make_elf64(AVX2 * 60, segment=True))
         member = self.analyze(elf)["members"][0]
         self.assertEqual((member["status"], member["code_source"]), ("flagged", "segments"))
-        self.assertIn("GLIBC was not checked", member["reason"])
+        self.assertIn("GLIBC, IFUNC and IRELATIVE were not checked", member["reason"])
 
     def test_no_code_at_all_is_unreadable_not_clean(self):
         whl = self.wheel({SO: strip_section_headers(make_elf64(AVX2 * 60))})
@@ -301,7 +415,9 @@ class TestSarif(WheelCase):
         self.assertEqual(doc["version"], "2.1.0")
         run = doc["runs"][0]
         rules = run["tool"]["driver"]["rules"]
-        self.assertEqual(run["tool"]["driver"]["version"], "0.2.0")
+        self.assertEqual(run["tool"]["driver"]["version"], "0.3.0")
+        self.assertEqual([r["id"] for r in rules],
+                         ["widespread-avx", "avx-without-os-guard", "localized-avx", "glibc-floor", "unreadable-binary"])
         self.assertEqual(
             [(r["ruleId"], r["level"]) for r in run["results"]],
             [("widespread-avx", "error"), ("widespread-avx", "error"),

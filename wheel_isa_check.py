@@ -5,8 +5,11 @@ and ELF64 shared libraries (.so) for unguarded AVX/AVX2/AVX-512 instructions (SI
 and GLIBC version floors exceeding manylinux wheel tags.
 
 Every executable code section is scanned (.text, .text.hot, .text.startup, ... and any other
-SHF_EXECINSTR section except .plt*/.init/.fini). Mach-O, PE and non-x86-64 ELF files are counted
-as skipped, never as checked.
+SHF_EXECINSTR section except .plt*/.init/.fini) with a linear-sweep x86-64 instruction-length
+decoder, so VEX/EVEX prefixes are only counted at instruction boundaries (v0.2.0 matched raw bytes).
+Runtime-dispatch evidence is CPUID, XGETBV, STT_GNU_IFUNC symbols, R_X86_64_IRELATIVE relocations
+and imported CPU-feature symbols such as libgcc's __cpu_model. Mach-O, PE and non-x86-64 ELF files
+are counted as skipped, never as checked.
 
 Exit codes: 0 = no blocking finding, 1 = flagged or unreadable archive, 2 = usage error.
 `--fail-on-warning` also blocks on warnings and on binaries that could not be analyzed.
@@ -28,13 +31,14 @@ import zipfile
 import zlib
 from typing import Any
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 INFO_URI = "https://github.com/clearlinetools/wheel-isa-check"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
 ELF_MAGIC = b"\x7fELF"
 EM_X86_64 = 62
+SHT_RELA = 4
 SHT_NOBITS = 8
 SHT_DYNSYM = 11
 SHT_GNU_VERNEED = 0x6FFFFFFE  # 0x6FFFFFFF is SHT_GNU_versym
@@ -42,7 +46,24 @@ SHF_EXECINSTR = 0x4
 PT_LOAD = 1
 PF_X = 0x1
 STT_GNU_IFUNC = 10
+R_X86_64_IRELATIVE = 37
 MAX_VERNEED_RECORDS = 65536
+
+# Rule thresholds.
+WIDESPREAD_MIN_MODERN = 24  # v0.1.0 value, unchanged
+WIDESPREAD_RATIO_PCT = 80  # v0.1.0 value, unchanged
+LOCALIZED_EVEX_MIN = 8  # v0.1.0 value, unchanged
+# v0.3.0 warning for binaries with no OS-support guard: the 75 % / 32-instruction rule that the
+# 2026-12-20 prebuild test fixed for its objdump comparator before scoring.
+NO_OS_GUARD_RATIO_PCT = 75
+NO_OS_GUARD_MIN_MODERN = 32
+
+# Undefined dynamic symbols that deliver CPU features checked elsewhere (the provider runs CPUID and
+# XGETBV): libgcc (__builtin_cpu_supports, target_clones), glibc, FFmpeg and OpenSSL.
+CPU_FEATURE_IMPORTS = (
+    "__cpu_model", "__cpu_indicator_init", "__cpu_features2",
+    "__x86_get_cpuid_feature_leaf", "_dl_x86_get_cpu_features", "av_get_cpu_flags", "OPENSSL_ia32cap_P",
+)
 
 MACHO_THIN = {b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe"}
 MACHO_FAT = {b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"}
@@ -65,9 +86,18 @@ RULES: list[tuple[str, str, str, str]] = [
         "This is a static heuristic; confirm on a CPU or emulator without AVX.",
     ),
     (
+        "avx-without-os-guard", "warning",
+        "Mostly AVX code in a binary that cannot check for AVX",
+        "At least 75% of the vector code is VEX/EVEX encoded and the binary has no XGETBV, no IFUNC or "
+        "IRELATIVE resolver and no imported CPU-feature symbol, so it cannot verify that the CPU and OS "
+        "support AVX. Unless the importing code checks first, it crashes with SIGILL on CPUs without AVX. "
+        "This is a static heuristic; confirm on a CPU or emulator without AVX.",
+    ),
+    (
         "localized-avx", "warning",
         "AVX/AVX-512 code without a detected runtime guard",
-        "VEX/EVEX code was found, but no CPUID, XGETBV or IFUNC dispatch was detected in the same binary. "
+        "VEX/EVEX code was found, but no CPUID, XGETBV, IFUNC/IRELATIVE dispatch or CPU-feature import was "
+        "detected in the same binary. "
         "Check that the caller tests CPU support first.",
     ),
     (
@@ -193,17 +223,32 @@ def _exec_segments(data: bytes) -> list[tuple[str, int, int]]:
     return out
 
 
-def _count_dynsym(data: bytes, sec: dict[str, Any], strings: bytes) -> tuple[int, list[str]]:
+def _count_dynsym(data: bytes, sec: dict[str, Any], strings: bytes) -> tuple[int, list[str], list[str]]:
     ifunc_count = 0
     pyinit: list[str] = []
+    cpu_imports: set[str] = set()
     end = min(sec["offset"] + sec["size"], len(data))
     for so in range(sec["offset"], end - 23, sec["entsize"]):
         if data[so + 4] & 0x0F == STT_GNU_IFUNC:
             ifunc_count += 1
-        st_name = struct.unpack_from("<I", data, so)[0]
+        st_name, _info, _other, shndx = struct.unpack_from("<IBBH", data, so)
+        if shndx == 0 and st_name:  # undefined: provided by another library
+            name = _read_cstr(strings, st_name)
+            if name in CPU_FEATURE_IMPORTS:
+                cpu_imports.add(name)
         if strings.startswith(b"PyInit_", st_name):
             pyinit.append(_read_cstr(strings, st_name))
-    return ifunc_count, pyinit
+    return ifunc_count, pyinit, sorted(cpu_imports)
+
+
+def _count_irelative(data: bytes, sec: dict[str, Any]) -> int:
+    """Count R_X86_64_IRELATIVE entries: how hidden/static IFUNC resolvers appear in .rela.plt/.rela.dyn."""
+    end = min(sec["offset"] + sec["size"], len(data))
+    count = 0
+    for o in range(sec["offset"], end - 23, sec["entsize"]):
+        if struct.unpack_from("<I", data, o + 8)[0] == R_X86_64_IRELATIVE:
+            count += 1
+    return count
 
 
 def _read_verneed(data: bytes, sec: dict[str, Any], strings: bytes) -> set[str]:
@@ -236,7 +281,7 @@ def _read_verneed(data: bytes, sec: dict[str, Any], strings: bytes) -> set[str]:
 
 
 def parse_elf64_sections(data: bytes) -> dict[str, Any]:
-    """Return code ranges, dispatch symbols and GLIBC versions.
+    """Return code ranges, dispatch evidence and GLIBC versions.
 
     code_source is "sections", "segments" (no usable section table) or None (nothing to scan).
     truncated is True when any code range extends past the end of the file.
@@ -264,8 +309,13 @@ def parse_elf64_sections(data: bytes) -> dict[str, Any]:
         covered = off + size
 
     ifunc_count = 0
+    irelative_count = 0
     pyinit_symbols: list[str] = []
+    cpu_feature_imports: list[str] = []
     glibc_set: set[str] = set()
+    for sec in secs:
+        if sec["type"] == SHT_RELA and sec["entsize"] >= 24:
+            irelative_count += _count_irelative(data, sec)
     for sec_type in (SHT_DYNSYM, SHT_GNU_VERNEED):
         sec = next((s for s in secs if s["type"] == sec_type and s["link"] < len(secs)), None)
         if sec is None:
@@ -274,127 +324,347 @@ def parse_elf64_sections(data: bytes) -> dict[str, Any]:
         if sec_type == SHT_GNU_VERNEED:
             glibc_set = _read_verneed(data, sec, strings)
         elif sec["entsize"] >= 24:
-            ifunc_count, pyinit_symbols = _count_dynsym(data, sec, strings)
+            ifunc_count, pyinit_symbols, cpu_feature_imports = _count_dynsym(data, sec, strings)
 
     return {
         "code": code,
         "code_source": source if code else None,
         "truncated": truncated,
         "ifunc_count": ifunc_count,
+        "irelative_count": irelative_count,
+        "cpu_feature_imports": cpu_feature_imports,
         "pyinit_symbols": pyinit_symbols,
         "glibc_versions": sorted(glibc_set, key=_glibc_key),
     }
 
 
-# --------------------------------------------------------------------------- instruction heuristic
+# --------------------------------------------------------------------------- instruction decoder
+#
+# Table entry bits: 1 = has ModRM, 0x80 = invalid in 64-bit mode, bits 1..3 = immediate kind:
+#   1 imm8 · 2 imm16 · 3 imm32 (imm16 with 66) · 4 imm32/imm64(REX.W)/imm16(66) · 5 moffs64 (moffs32 with 67)
+#   6 imm16+imm8 · 7 group 3 (TEST imm only for /0 and /1)
+# 0x10 = rel32 branch displacement (always 4 bytes in 64-bit mode).
+# The same tables are built by the same statements in check.mjs.
+
+_M = 1
+_INVALID = 0x80
+_I8 = 1 << 1
+_I16 = 2 << 1
+_IZ = 3 << 1
+_IV = 4 << 1
+_MOFFS = 5 << 1
+_I16_8 = 6 << 1
+_GRP3 = 7 << 1
+_REL32 = 0x10
+
+
+def _build_one_byte_table() -> list[int]:
+    t = [0] * 256
+    for base in range(0, 0x40, 8):
+        for k in range(4):
+            t[base + k] = _M
+        t[base + 4] = _I8
+        t[base + 5] = _IZ
+    for op in (0x06, 0x07, 0x0E, 0x16, 0x17, 0x1E, 0x1F, 0x27, 0x2F, 0x37, 0x3F, 0x60, 0x61, 0x62, 0x82,
+               0x9A, 0xC4, 0xC5, 0xCE, 0xD4, 0xD5, 0xD6, 0xEA):
+        t[op] = _INVALID
+    t[0x63] = _M
+    t[0x68] = _IZ
+    t[0x69] = _M | _IZ
+    t[0x6A] = _I8
+    t[0x6B] = _M | _I8
+    for op in range(0x70, 0x80):
+        t[op] = _I8
+    t[0x80] = _M | _I8
+    t[0x81] = _M | _IZ
+    t[0x83] = _M | _I8
+    for op in range(0x84, 0x90):
+        t[op] = _M
+    for op in range(0xA0, 0xA4):
+        t[op] = _MOFFS
+    t[0xA8] = _I8
+    t[0xA9] = _IZ
+    for op in range(0xB0, 0xB8):
+        t[op] = _I8
+    for op in range(0xB8, 0xC0):
+        t[op] = _IV
+    t[0xC0] = _M | _I8
+    t[0xC1] = _M | _I8
+    t[0xC2] = _I16
+    t[0xC6] = _M | _I8
+    t[0xC7] = _M | _IZ
+    t[0xC8] = _I16_8
+    t[0xCA] = _I16
+    t[0xCD] = _I8
+    for op in range(0xD0, 0xD4):
+        t[op] = _M
+    for op in range(0xD8, 0xE0):
+        t[op] = _M
+    for op in range(0xE0, 0xE8):
+        t[op] = _I8
+    t[0xE8] = _REL32
+    t[0xE9] = _REL32
+    t[0xEB] = _I8
+    t[0xF6] = _M | _GRP3
+    t[0xF7] = _M | _GRP3
+    t[0xFE] = _M
+    t[0xFF] = _M
+    return t
+
+
+def _build_two_byte_table() -> list[int]:
+    t = [_M] * 256
+    for op in (0x05, 0x06, 0x07, 0x08, 0x09, 0x0B, 0x0E, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x37, 0x77,
+               0xA0, 0xA1, 0xA2, 0xA8, 0xA9, 0xAA):
+        t[op] = 0
+    for op in range(0xC8, 0xD0):  # bswap
+        t[op] = 0
+    for op in range(0x80, 0x90):  # jcc rel32
+        t[op] = _REL32
+    for op in (0x0F, 0x70, 0x71, 0x72, 0x73, 0xA4, 0xAC, 0xBA, 0xC2, 0xC4, 0xC5, 0xC6):
+        t[op] = _M | _I8
+    for op in (0x04, 0x0A, 0x0C, 0x24, 0x25, 0x26, 0x27, 0x36, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F,
+               0x7A, 0x7B, 0xA6, 0xA7):
+        t[op] = _INVALID
+    return t
+
+
+def _build_sse_table() -> list[int]:
+    """Legacy-SSE classes for the 0F map: 1 = XMM operand with any prefix, 2 = XMM operand only with a
+    66/F2/F3 prefix (the unprefixed form is MMX or not a vector instruction)."""
+    t = [0] * 256
+    for lo, hi in ((0x10, 0x17), (0x28, 0x2F), (0x50, 0x5F)):
+        for op in range(lo, hi + 1):
+            t[op] = 1
+    t[0xC2] = 1
+    t[0xC6] = 1
+    for lo, hi in ((0x60, 0x76), (0x7C, 0x7F), (0xD0, 0xFE)):
+        for op in range(lo, hi + 1):
+            t[op] = 2
+    t[0xC4] = 2
+    t[0xC5] = 2
+    return t
+
+
+def _build_vex_special_tables() -> list[list[int]]:
+    """VEX-encoded instructions that are not AVX vector code: 1 = opmask (AVX-512), 2 = general-purpose/state."""
+    map1, map2, map3 = [0] * 256, [0] * 256, [0] * 256
+    for op in (0x41, 0x42, 0x44, 0x45, 0x46, 0x47, 0x4A, 0x4B, 0x90, 0x91, 0x92, 0x93, 0x98, 0x99):
+        map1[op] = 1
+    map1[0x77] = 2  # vzeroupper / vzeroall
+    map1[0xAE] = 2  # vldmxcsr / vstmxcsr
+    for op in (0xF2, 0xF3, 0xF5, 0xF6, 0xF7):  # BMI1/BMI2
+        map2[op] = 2
+    for op in (0x30, 0x31, 0x32, 0x33):  # kshift
+        map3[op] = 1
+    map3[0xF0] = 2  # rorx
+    return [[], map1, map2, map3]
+
+
+_ONE_BYTE = _build_one_byte_table()
+_TWO_BYTE = _build_two_byte_table()
+_SSE_CLASS = _build_sse_table()
+_VEX_SPECIAL = _build_vex_special_tables()
+# Opcodes of the 0F-style maps (legacy map 1, VEX/EVEX map 1 and EVEX map 5) that end with an imm8.
+_MAP1_IMM8 = [int(op in (0x70, 0x71, 0x72, 0x73, 0xC2, 0xC4, 0xC5, 0xC6)) for op in range(256)]
+_IS_PREFIX = [int(b in (0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65, 0x66, 0x67, 0xF0, 0xF2, 0xF3)) for b in range(256)]
+
 
 def scan_x86_64_code(code: bytes) -> dict[str, Any]:
+    """Linear-sweep decode of one executable section.
+
+    Counts, at instruction boundaries only: legacy SSE instructions with an XMM operand, VEX-encoded
+    vector instructions, EVEX-encoded and opmask instructions (AVX-512; evex_total includes the
+    mask_total opmask instructions), CPUID and XGETBV. Regions are 4 KiB windows of the section.
+    """
     n = len(code)
-    regions: dict[int, list[int]] = {}  # region_id -> [legacy, vex, evex]
-    legacy_total = 0
-    vex_total = 0
-    evex_total = 0
-    cpuid_count = 0
-    xgetbv_count = 0
+    region_legacy = [0] * ((n >> 12) + 1)
+    region_modern = [0] * ((n >> 12) + 1)
+    legacy_total = vex_total = evex_total = mask_total = 0
+    cpuid_count = xgetbv_count = insn_count = invalid_count = 0
+    one_byte, two_byte, sse_class, vex_special = _ONE_BYTE, _TWO_BYTE, _SSE_CLASS, _VEX_SPECIAL
+    map1_imm8, is_prefix = _MAP1_IMM8, _IS_PREFIX
 
     i = 0
     while i < n:
-        b0 = code[i]
+        start = i
+        b = code[i]
+        p66 = p67 = rep = rex_w = False
+        if is_prefix[b]:
+            guard = 0
+            while is_prefix[b] and guard < 14:
+                if b == 0x66:
+                    p66 = True
+                elif b == 0x67:
+                    p67 = True
+                elif b == 0xF2 or b == 0xF3:
+                    rep = True
+                guard += 1
+                i += 1
+                if i >= n:
+                    break
+                b = code[i]
+            if i >= n:
+                break
+        if b & 0xF0 == 0x40:
+            rex_w = b & 0x08 != 0
+            i += 1
+            if i >= n:
+                break
+            b = code[i]
 
-        if b0 == 0x0F and i + 1 < n:
+        cls = 0  # 1 legacy SSE, 2 VEX vector, 3 EVEX, 4 VEX-encoded opmask (AVX-512)
+        special = 0  # 1 cpuid, 2 candidate xgetbv
+        pos = i + 1
+        if b == 0xC5 or b == 0xC4:
+            if i + (2 if b == 0xC5 else 3) >= n:
+                break
+            if b == 0xC5:
+                vmap = 1
+                op = code[i + 2]
+                pos = i + 3
+            else:
+                vmap = code[i + 1] & 0x1F
+                op = code[i + 3]
+                pos = i + 4
+            if vmap < 1 or vmap > 3:
+                info = _INVALID
+            else:
+                sp = vex_special[vmap][op]
+                cls = 4 if sp == 1 else 0 if sp == 2 else 2
+                if vmap == 1:
+                    info = 0 if op == 0x77 else 3 if map1_imm8[op] else 1
+                else:
+                    info = 1 if vmap == 2 else 3
+        elif b == 0x62:
+            if i + 4 >= n:
+                break
+            p0 = code[i + 1]
+            vmap = p0 & 0x07
+            if p0 & 0x08 or not code[i + 2] & 0x04 or vmap == 0 or vmap == 4 or vmap == 7:
+                info = _INVALID
+            else:
+                op = code[i + 4]
+                pos = i + 5
+                cls = 3
+                if vmap == 1 or vmap == 5:
+                    info = 3 if map1_imm8[op] else 1
+                else:
+                    info = 3 if vmap == 3 else 1
+        elif b == 0x8F and i + 1 < n and code[i + 1] & 0x1F >= 8:  # AMD XOP
+            vmap = code[i + 1] & 0x1F
+            if i + 3 >= n:
+                break
+            if vmap > 10:
+                info = _INVALID
+            else:
+                pos = i + 4
+                cls = 2
+                info = 3 if vmap == 8 else 1 if vmap == 9 else _M | _IZ
+        elif b == 0x0F:
+            if i + 1 >= n:
+                break
             b1 = code[i + 1]
-            if b1 == 0xA2:
-                cpuid_count += 1
-                i += 2
-                continue
-            if b1 == 0x01 and i + 2 < n and code[i + 2] == 0xD0:
-                xgetbv_count += 1
-                i += 3
-                continue
-            if (0x10 <= b1 <= 0x17) or (0x28 <= b1 <= 0x2F) or (0x50 <= b1 <= 0x5F) or b1 in (0xC2, 0xC6):
+            if b1 == 0x38:
+                if i + 2 >= n:
+                    break
+                op = code[i + 2]
+                pos = i + 3
+                info = 1
+                if (op < 0xF0 and (op < 0x80 or op > 0x82)) if p66 else (not rep and 0xC8 <= op <= 0xCD):
+                    cls = 1
+            elif b1 == 0x3A:
+                if i + 2 >= n:
+                    break
+                pos = i + 3
+                info = 3
+                if p66 or code[i + 2] == 0xCC:
+                    cls = 1
+            else:
+                pos = i + 2
+                info = two_byte[b1]
+                sse = sse_class[b1]
+                if sse == 1 or (sse == 2 and (p66 or rep)):
+                    cls = 1
+                elif b1 == 0xA2:
+                    special = 1
+                elif b1 == 0x01:
+                    special = 2
+        else:
+            info = one_byte[b]
+
+        if info & 0x80:
+            invalid_count += 1
+            i = start + 1
+            continue
+
+        reg = 0
+        if info & 1:
+            if pos >= n:
+                break
+            modrm = code[pos]
+            pos += 1
+            if modrm < 0xC0:
+                rm = modrm & 0x07
+                if rm == 4:
+                    if pos >= n:
+                        break
+                    if modrm < 0x40 and code[pos] & 0x07 == 5:
+                        pos += 4
+                    pos += 1
+                elif modrm < 0x40 and rm == 5:
+                    pos += 4
+                if modrm >= 0x80:
+                    pos += 4
+                elif modrm >= 0x40:
+                    pos += 1
+            elif special == 2 and modrm == 0xD0:
+                special = 3  # 0F 01 D0 = xgetbv
+            reg = (modrm >> 3) & 0x07
+        imm = info & 0x0E
+        if imm:
+            if imm == _I8:
+                pos += 1
+            elif imm == _IZ:
+                pos += 2 if p66 and not rex_w else 4
+            elif imm == _IV:
+                pos += 8 if rex_w else 2 if p66 else 4
+            elif imm == _I16:
+                pos += 2
+            elif imm == _MOFFS:
+                pos += 4 if p67 else 8
+            elif imm == _I16_8:
+                pos += 3
+            elif reg < 2:  # group 3: TEST r/m, imm
+                pos += 1 if b == 0xF6 else 2 if p66 and not rex_w else 4
+        if info & 0x10:
+            pos += 4
+        if pos > n:
+            break  # instruction runs past the end of the section
+
+        insn_count += 1
+        if cls:
+            if cls == 1:
                 legacy_total += 1
-                r = regions.get(i >> 12)
-                if r is None:
-                    regions[i >> 12] = [1, 0, 0]
-                else:
-                    r[0] += 1
-                i += 3
-                continue
-
-        if b0 in (0x66, 0xF2, 0xF3) and i + 2 < n:
-            p = i + 1
-            if (code[p] & 0xF0) == 0x40 and p + 2 < n:
-                p += 1
-            if code[p] == 0x0F and p + 1 < n:
-                op = code[p + 1]
-                if (
-                    (0x10 <= op <= 0x17)
-                    or (0x28 <= op <= 0x2F)
-                    or (0x50 <= op <= 0x7F)
-                    or (0xD0 <= op <= 0xFF)
-                    or op in (0x38, 0x3A)
-                ):
-                    legacy_total += 1
-                    r = regions.get(i >> 12)
-                    if r is None:
-                        regions[i >> 12] = [1, 0, 0]
-                    else:
-                        r[0] += 1
-                    i = p + 3
-                    continue
-
-        if b0 == 0xC5 and i + 3 < n:
-            op = code[i + 2]
-            if (
-                (0x10 <= op <= 0x17)
-                or (0x28 <= op <= 0x2F)
-                or (0x50 <= op <= 0x7F)
-                or (0xC2 <= op <= 0xC6)
-                or (0xD0 <= op <= 0xFF)
-            ):
+                region_legacy[start >> 12] += 1
+            elif cls == 2:
                 vex_total += 1
-                r = regions.get(i >> 12)
-                if r is None:
-                    regions[i >> 12] = [0, 1, 0]
-                else:
-                    r[1] += 1
-                i += 4
-                continue
-
-        if b0 == 0xC4 and i + 4 < n:
-            map_sel = code[i + 1] & 0x1F
-            if 1 <= map_sel <= 3:
-                vex_total += 1
-                r = regions.get(i >> 12)
-                if r is None:
-                    regions[i >> 12] = [0, 1, 0]
-                else:
-                    r[1] += 1
-                i += 5
-                continue
-
-        if b0 == 0x62 and i + 5 < n:
-            b1 = code[i + 1]
-            b2 = code[i + 2]
-            map_sel = b1 & 0x07
-            if (b1 & 0x0C) == 0 and (b2 & 0x04) == 0x04 and map_sel in (1, 2, 3, 5, 6):
+                region_modern[start >> 12] += 1
+            else:
                 evex_total += 1
-                r = regions.get(i >> 12)
-                if r is None:
-                    regions[i >> 12] = [0, 0, 1]
-                else:
-                    r[2] += 1
-                i += 6
-                continue
-
-        i += 1
+                if cls == 4:
+                    mask_total += 1
+                region_modern[start >> 12] += 1
+        elif special == 1:
+            cpuid_count += 1
+        elif special == 3:
+            xgetbv_count += 1
+        i = pos
 
     active_regions = 0
     dominant_regions = 0
-    for leg, vx, evx in regions.values():
-        mod = vx + evx
-        tot = mod + leg
-        if tot >= 4:
+    for leg, mod in zip(region_legacy, region_modern):
+        if mod + leg >= 4:
             active_regions += 1
             if mod >= 4 * leg:
                 dominant_regions += 1
@@ -403,10 +673,13 @@ def scan_x86_64_code(code: bytes) -> dict[str, Any]:
         "legacy_total": legacy_total,
         "vex_total": vex_total,
         "evex_total": evex_total,
+        "mask_total": mask_total,
         "active_regions": active_regions,
         "dominant_regions": dominant_regions,
         "cpuid_count": cpuid_count,
         "xgetbv_count": xgetbv_count,
+        "insn_count": insn_count,
+        "invalid_count": invalid_count,
     })
 
 
@@ -417,22 +690,38 @@ def _with_totals(counts: dict[str, int]) -> dict[str, Any]:
         **counts,
         "modern_total": modern,
         "vector_total": vector,
-        "modern_ratio": round(modern / vector, 4) if vector else 0.0,
+        # Rounded half up with integers so that check.mjs produces the identical value.
+        "modern_ratio": (modern * 20000 + vector) // (2 * vector) / 10000 if vector else 0.0,
     }
 
 
+def _percent(stats: dict[str, Any]) -> int:
+    """VEX/EVEX share of the vector instructions, rounded half up (integer arithmetic, as in check.mjs)."""
+    vector = stats["vector_total"]
+    return (stats["modern_total"] * 200 + vector) // (2 * vector) if vector else 0
+
+
 def _merge_stats(stats: list[dict[str, Any]]) -> dict[str, Any]:
-    keys = ("legacy_total", "vex_total", "evex_total", "active_regions", "dominant_regions",
-            "cpuid_count", "xgetbv_count")
+    keys = ("legacy_total", "vex_total", "evex_total", "mask_total", "active_regions", "dominant_regions",
+            "cpuid_count", "xgetbv_count", "insn_count", "invalid_count")
     return _with_totals({k: sum(s[k] for s in stats) for k in keys})
 
 
 def _is_widespread(stats: dict[str, Any]) -> bool:
+    """v0.1.0 rule, unchanged: >= 80 % VEX/EVEX and two thirds of the active 4 KiB regions dominated by it."""
     return (
-        stats["modern_total"] >= 24
+        stats["modern_total"] >= WIDESPREAD_MIN_MODERN
         and stats["active_regions"] > 0
         and stats["dominant_regions"] * 3 >= stats["active_regions"] * 2
-        and stats["modern_ratio"] >= 0.80
+        and stats["modern_total"] * 100 >= stats["vector_total"] * WIDESPREAD_RATIO_PCT
+    )
+
+
+def _is_avx_majority(stats: dict[str, Any]) -> bool:
+    """v0.3.0 rule: at least 75 % VEX/EVEX (only evaluated when the binary has no OS-support guard)."""
+    return (
+        stats["modern_total"] >= NO_OS_GUARD_MIN_MODERN
+        and stats["modern_total"] * 100 >= stats["vector_total"] * NO_OS_GUARD_RATIO_PCT
     )
 
 
@@ -441,7 +730,8 @@ def _is_widespread(stats: dict[str, Any]) -> bool:
 def _member(filename: str, status: str, reason: str, rule: str | None = None, **extra: Any) -> dict[str, Any]:
     return {
         "filename": filename, "status": status, "reason": reason, "rule": rule,
-        "glibc_max": None, "ifunc_count": 0, "code_source": None, "sections_scanned": [], "stats": None,
+        "glibc_max": None, "ifunc_count": 0, "irelative_count": 0, "cpu_feature_imports": [],
+        "code_source": None, "sections_scanned": [], "pyinit_symbols": [], "stats": None,
         **extra,
     }
 
@@ -462,8 +752,11 @@ def analyze_elf64(filename: str, data: bytes) -> dict[str, Any] | None:
     info = {
         "glibc_max": parsed["glibc_versions"][-1] if parsed["glibc_versions"] else None,
         "ifunc_count": parsed["ifunc_count"],
+        "irelative_count": parsed["irelative_count"],
+        "cpu_feature_imports": parsed["cpu_feature_imports"],
         "code_source": parsed["code_source"],
         "sections_scanned": [name for name, _ in code],
+        "pyinit_symbols": parsed["pyinit_symbols"],
     }
     if not code:
         reason = ("Executable code extends past the end of the file (truncated)." if parsed["truncated"]
@@ -472,30 +765,45 @@ def analyze_elf64(filename: str, data: bytes) -> dict[str, Any] | None:
 
     per_section = [(name, scan_x86_64_code(blob)) for name, blob in code]
     stats = info["stats"] = _merge_stats([s for _, s in per_section])
-    has_dispatch = parsed["ifunc_count"] > 0 or stats["cpuid_count"] > 0 or stats["xgetbv_count"] > 0
+    imports = parsed["cpu_feature_imports"]
+    # A correct AVX check needs XGETBV (OS-enabled YMM/ZMM state). IFUNC/IRELATIVE resolvers and imported
+    # CPU-feature symbols get it from another library. CPUID alone cannot establish that AVX is usable.
+    has_os_guard = bool(stats["xgetbv_count"] or parsed["ifunc_count"] or parsed["irelative_count"] or imports)
+    has_dispatch = has_os_guard or stats["cpuid_count"] > 0
     avx_sections = [name for name, s in per_section if _is_widespread(s)]
+    signals = (
+        f"CPUID={stats['cpuid_count']}, XGETBV={stats['xgetbv_count']}, IFUNC={parsed['ifunc_count']}, "
+        f"IRELATIVE={parsed['irelative_count']}, CPU-feature imports={'+'.join(imports) if imports else 0}"
+    )
+    pct = _percent(stats)
 
     status, rule = "clean", None
     reason = "Baseline x86-64 vector encoding (no widespread AVX/AVX-512 dominance detected)."
     if _is_widespread(stats):
         status, rule = "flagged", "widespread-avx"
-        pct = round(stats["modern_ratio"] * 100)
         reason = (
             f"Widespread VEX/EVEX vector encoding ({pct}% modern across "
             f"{stats['dominant_regions']}/{stats['active_regions']} active 4 KiB regions in "
             f"{', '.join(info['sections_scanned'])}) — high risk of SIGILL on x86-64-v2 CPUs."
         )
+    elif not has_os_guard and _is_avx_majority(stats):
+        status, rule = "warning", "avx-without-os-guard"
+        reason = (
+            f"VEX/EVEX is {pct}% of the vector code ({stats['modern_total']} instructions) and nothing in this "
+            f"binary can check that AVX is usable ({signals}) — unless the importer checks the CPU first, "
+            "it crashes with SIGILL on CPUs without AVX."
+        )
     elif avx_sections and not has_dispatch:
         status, rule = "warning", "localized-avx"
         reason = (
             f"AVX/AVX-512 dominates section(s) {', '.join(avx_sections)} without detected "
-            "CPUID/XGETBV/IFUNC guards — inspect the callers of this code."
+            "CPUID/XGETBV/IFUNC/IRELATIVE guards or CPU-feature imports — inspect the callers of this code."
         )
-    elif stats["evex_total"] >= 8 and not has_dispatch:
+    elif stats["evex_total"] >= LOCALIZED_EVEX_MIN and not has_dispatch:
         status, rule = "warning", "localized-avx"
         reason = (
             f"Localized AVX-512 (EVEX) instructions ({stats['evex_total']}) without detected "
-            "CPUID/XGETBV/IFUNC guards — inspect initialization path."
+            "CPUID/XGETBV/IFUNC/IRELATIVE guards or CPU-feature imports — inspect initialization path."
         )
     elif parsed["truncated"]:
         status, rule = "unreadable", "unreadable-binary"
@@ -503,11 +811,11 @@ def analyze_elf64(filename: str, data: bytes) -> dict[str, Any] | None:
     elif stats["modern_total"] > 0 and has_dispatch:
         reason = (
             f"AVX/AVX-512 ({stats['modern_total']}) alongside legacy SSE ({stats['legacy_total']}) "
-            f"with runtime dispatch (CPUID={stats['cpuid_count']}, XGETBV={stats['xgetbv_count']}, "
-            f"IFUNC={parsed['ifunc_count']})."
+            f"with runtime dispatch ({signals})."
         )
     if parsed["code_source"] == "segments":
-        reason += " Section headers are unavailable: executable segments were scanned and GLIBC was not checked."
+        reason += (" Section headers are unavailable: executable segments were scanned; "
+                   "GLIBC, IFUNC and IRELATIVE were not checked.")
     return _member(filename, status, reason, rule, **info)
 
 
