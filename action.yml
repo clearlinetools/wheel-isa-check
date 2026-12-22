@@ -1,5 +1,5 @@
 name: "Clearline Wheel ISA Check"
-description: "Zero-dependency check for unguarded AVX/AVX2/AVX-512 (SIGILL risk) and GLIBC floors in Linux x86-64 Python wheels."
+description: "Zero-dependency check for unguarded AVX/AVX2/AVX-512 (SIGILL risk) and GLIBC floors in Linux x86-64 Python wheels, with SARIF 2.1.0 output."
 inputs:
   path:
     description: "Path to a .whl file, .so file, or directory of wheels (e.g., dist)"
@@ -13,6 +13,10 @@ inputs:
     description: "Set to 'true' to also fail when GLIBC symbols exceed the claimed manylinux tag"
     required: false
     default: "false"
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 results (for github/codeql-action/upload-sarif)"
+    required: false
+    default: ""
 runs:
   using: "composite"
   steps:
@@ -26,4 +30,5 @@ runs:
         ARGS=()
         if [ "${{ inputs.fail-on-warning }}" = "true" ]; then ARGS+=(--fail-on-warning); fi
         if [ "${{ inputs.fail-on-glibc-mismatch }}" = "true" ]; then ARGS+=(--fail-on-glibc-mismatch); fi
+        if [ -n "${{ inputs.sarif-file }}" ]; then ARGS+=(--sarif "${{ inputs.sarif-file }}"); fi
         python3 "${{ github.action_path }}/wheel_isa_check.py" "${ARGS[@]}" "${{ inputs.path }}"
