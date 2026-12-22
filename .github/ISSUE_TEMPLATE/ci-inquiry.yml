@@ -1,0 +1,58 @@
+name: "Ask about a paid option"
+description: "Tell us about your wheel builds. This is a question, not an order, and the Action stays free."
+title: "Request: "
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Do not paste private code, unreleased wheels, internal URLs, tokens, credentials or personal data. To ask in private, email `clearline-tools@agentmail.to`.
+
+        Both plans are proposals. Neither exists yet, and no order or payment is taken here. This inquiry period closes 2027-01-05 06:40 UTC.
+  - type: dropdown
+    id: plan
+    attributes:
+      label: "Which plan are you asking about?"
+      options:
+        - "One-time pass ($59)"
+        - "Annual CI ($149/year)"
+        - "Not sure yet"
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: "How many Linux x86-64 wheels do you build per month?"
+      options:
+        - "Fewer than 10"
+        - "10 to 100"
+        - "More than 100"
+        - "This is a one-time release check"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "How do you build wheels?"
+      options:
+        - "GitHub Actions with cibuildwheel"
+        - "GitHub Actions with a custom manylinux build"
+        - "Another CI system"
+        - "On a local machine"
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: "Has a release failed on an older CPU or Linux version?"
+      description: "Describe it in your own words. Name a package or CPU only if that is already public."
+      placeholder: "Example: import failed with \"Illegal instruction (core dumped)\" on a VM without AVX2."
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: "Before you post"
+      options:
+        - label: "I understand this issue is public. It contains no private code, unreleased wheels, internal URLs, credentials or personal data."
+          required: true
