@@ -1,0 +1,29 @@
+name: "Clearline Wheel ISA Check"
+description: "Zero-dependency check for unguarded AVX/AVX2/AVX-512 (SIGILL risk) and GLIBC floors in Linux x86-64 Python wheels."
+inputs:
+  path:
+    description: "Path to a .whl file, .so file, or directory of wheels (e.g., dist)"
+    required: false
+    default: "dist"
+  fail-on-warning:
+    description: "Set to 'true' to also fail on localized unguarded AVX-512 warnings"
+    required: false
+    default: "false"
+  fail-on-glibc-mismatch:
+    description: "Set to 'true' to also fail when GLIBC symbols exceed the claimed manylinux tag"
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Run wheel_isa_check.py
+      shell: bash
+      run: |
+        ARGS=()
+        if [ "${{ inputs.fail-on-warning }}" = "true" ]; then ARGS+=(--fail-on-warning); fi
+        if [ "${{ inputs.fail-on-glibc-mismatch }}" = "true" ]; then ARGS+=(--fail-on-glibc-mismatch); fi
+        python3 "${{ github.action_path }}/wheel_isa_check.py" "${ARGS[@]}" "${{ inputs.path }}"
