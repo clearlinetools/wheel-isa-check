@@ -27,6 +27,7 @@ Links:
 
 - **Try offline in your browser (drag-and-drop `.whl` / `.so`, zero upload):** <https://clearlinetools.github.io/wheel-native-abi-guard-lab.html>
 - **Read the 30-wheel PyPI benchmark (x86-64):** <https://clearlinetools.github.io/blog/python-wheel-sigill-avx-check.html>
+- **Re-run the measurements yourself (77 PyPI wheels, one command):** [benchmarks/corpus-77](benchmarks/corpus-77)
 - **Benchmark corpus & verification scripts:** <https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/wheel-isa-check>
 
 ## Quick Start (GitHub Action)
@@ -93,6 +94,19 @@ A family is counted from 2 instructions (a single matching word can be data stor
 
 ## Measured results
 
+Every number below that comes from a real PyPI wheel can be re-run. [benchmarks/corpus-77](benchmarks/corpus-77)
+lists the 77 wheels (43 x86-64, 34 aarch64; 860 checked binaries) by PyPI URL and SHA-256, and a
+standard-library script downloads them, runs this checker and compares the output with the record:
+
+```sh
+python3 benchmarks/corpus-77/reproduce.py --limit 3   # first 3 wheels of each architecture, 59 MB
+python3 benchmarks/corpus-77/reproduce.py             # all 77 wheels, 1.07 GB of downloads
+```
+
+The script re-runs the static check only. It does not execute the wheels, so it does not re-run the
+QEMU results in the first table; those were recorded on 2026-12-20. The 11 aarch64 test builds
+in the last table are not PyPI wheels and are not part of the corpus.
+
 **x86-64 — 30 unmodified PyPI wheels, ground truth by running each under QEMU with a Nehalem CPU (unchanged from v0.3.0)**
 
 | | Detected / 20 wheels that crash | False alerts / 10 wheels that run |
@@ -100,7 +114,7 @@ A family is counted from 2 instructions (a single matching word can be data stor
 | blocking verdict (`flagged`) | 17 | 0 |
 | `flagged` or `warning` | 20 | 0 |
 
-v0.4.0 gives the same result as v0.3.0 on the 43-wheel x86-64 corpus (458 binaries, every reported field compared).
+v0.4.0 gives the same result as v0.3.0 on the 43-wheel x86-64 corpus (458 binaries, every reported field compared). The 43 are the 30 wheels above plus 13 more builds and versions of the same products; on those 13 the checker flags 8 of 9 that crash (9 of 9 with warnings), wrongly flags 1 of 3 that run (imops 0.13.0), and gives a warning to the 1 that stops by itself with an ImportError naming the CPU requirement (ipctk 1.6.2).
 
 **aarch64 — 34 real PyPI wheels, 402 binaries (latest releases on 2026-12-23: numpy, scipy, pillow, cryptography, pandas, pyarrow, polars, opencv-python-headless, scikit-learn and 25 more)**
 

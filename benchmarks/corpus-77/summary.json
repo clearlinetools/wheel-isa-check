@@ -1,0 +1,1794 @@
+{
+ "corpus": "corpus-77",
+ "tool": {
+  "name": "wheel-isa-check",
+  "tag": "v0.4.0",
+  "version": "0.4.0",
+  "file": "wheel_isa_check.py",
+  "sha256": "37860e816ac1ffcd0e5bc863fe270a90c94d8e5b6d7a4202b63c0a9a61b97fa9"
+ },
+ "recorded": {
+  "x86_64": "2026-12-22 (v0.3.0 run; v0.4.0 compared equal on every recorded field on 2026-12-23)",
+  "aarch64": "2026-12-23 (v0.4.0 run)",
+  "qemu_nehalem": "2026-12-20 (one fixed probe per x86-64 wheel under QEMU user mode with a Nehalem CPU model, run twice for the 30 `inputs` wheels and once for the 13 `additional` ones; not re-run by reproduce.py)"
+ },
+ "totals": {
+  "wheels": 77,
+  "binaries_checked": 860,
+  "bytes": 1069879380,
+  "x86_64": {
+   "wheels": 43,
+   "bytes": 793129494,
+   "binaries_checked": 458,
+   "sibling_files_skipped": 4,
+   "wheel_verdicts": {
+    "flagged": 26,
+    "warning": 5,
+    "clean": 12
+   },
+   "binary_statuses": {
+    "flagged": 145,
+    "warning": 5,
+    "clean": 308,
+    "unreadable": 0
+   },
+   "glibc_mismatch_wheels": 0
+  },
+  "aarch64": {
+   "wheels": 34,
+   "bytes": 276749886,
+   "binaries_checked": 402,
+   "sibling_files_skipped": 0,
+   "wheel_verdicts": {
+    "flagged": 0,
+    "warning": 0,
+    "clean": 34
+   },
+   "binary_statuses": {
+    "flagged": 0,
+    "warning": 0,
+    "clean": 402,
+    "unreadable": 0
+   },
+   "glibc_mismatch_wheels": 0
+  }
+ },
+ "groups": {
+  "x86_64": {
+   "inputs": {
+    "wheels": 30,
+    "bytes": 565080533,
+    "binaries_checked": 333,
+    "sibling_files_skipped": 4,
+    "wheel_verdicts": {
+     "flagged": 17,
+     "warning": 3,
+     "clean": 10
+    },
+    "binary_statuses": {
+     "flagged": 81,
+     "warning": 3,
+     "clean": 249,
+     "unreadable": 0
+    },
+    "glibc_mismatch_wheels": 0
+   },
+   "additional": {
+    "wheels": 13,
+    "bytes": 228048961,
+    "binaries_checked": 125,
+    "sibling_files_skipped": 0,
+    "wheel_verdicts": {
+     "flagged": 9,
+     "warning": 2,
+     "clean": 2
+    },
+    "binary_statuses": {
+     "flagged": 64,
+     "warning": 2,
+     "clean": 59,
+     "unreadable": 0
+    },
+    "glibc_mismatch_wheels": 0
+   }
+  },
+  "aarch64": {
+   "design": {
+    "wheels": 14,
+    "bytes": 83325887,
+    "binaries_checked": 219,
+    "sibling_files_skipped": 0,
+    "wheel_verdicts": {
+     "flagged": 0,
+     "warning": 0,
+     "clean": 14
+    },
+    "binary_statuses": {
+     "flagged": 0,
+     "warning": 0,
+     "clean": 219,
+     "unreadable": 0
+    },
+    "glibc_mismatch_wheels": 0
+   },
+   "holdout": {
+    "wheels": 12,
+    "bytes": 37654427,
+    "binaries_checked": 96,
+    "sibling_files_skipped": 0,
+    "wheel_verdicts": {
+     "flagged": 0,
+     "warning": 0,
+     "clean": 12
+    },
+    "binary_statuses": {
+     "flagged": 0,
+     "warning": 0,
+     "clean": 96,
+     "unreadable": 0
+    },
+    "glibc_mismatch_wheels": 0
+   },
+   "suspect": {
+    "wheels": 8,
+    "bytes": 155769572,
+    "binaries_checked": 87,
+    "sibling_files_skipped": 0,
+    "wheel_verdicts": {
+     "flagged": 0,
+     "warning": 0,
+     "clean": 8
+    },
+    "binary_statuses": {
+     "flagged": 0,
+     "warning": 0,
+     "clean": 87,
+     "unreadable": 0
+    },
+    "glibc_mismatch_wheels": 0
+   }
+  }
+ },
+ "x86_64_vs_qemu_nehalem": {
+  "inputs": {
+   "OK": {
+    "wheels": 10,
+    "flagged": 0,
+    "warning": 0,
+    "clean": 10
+   },
+   "SIGILL": {
+    "wheels": 20,
+    "flagged": 17,
+    "warning": 3,
+    "clean": 0
+   }
+  },
+  "additional": {
+   "OK": {
+    "wheels": 3,
+    "flagged": 1,
+    "warning": 0,
+    "clean": 2
+   },
+   "SIGILL": {
+    "wheels": 9,
+    "flagged": 8,
+    "warning": 1,
+    "clean": 0
+   },
+   "guard": {
+    "wheels": 1,
+    "flagged": 0,
+    "warning": 1,
+    "clean": 0
+   }
+  }
+ },
+ "compared_fields": {
+  "wheel": [
+   "verdict",
+   "elf_count",
+   "flagged_count",
+   "warning_count",
+   "unreadable_count",
+   "skipped_siblings",
+   "skipped_non_linux_binaries",
+   "skipped_other_binaries",
+   "claimed_manylinux",
+   "max_glibc",
+   "glibc_mismatch"
+  ],
+  "member": [
+   "filename",
+   "status",
+   "rule",
+   "glibc_max",
+   "ifunc_count",
+   "irelative_count",
+   "cpu_feature_imports",
+   "code_source",
+   "sections_scanned"
+  ],
+  "member_stats": {
+   "x86_64": [
+    "legacy_total",
+    "vex_total",
+    "evex_total",
+    "mask_total",
+    "active_regions",
+    "dominant_regions",
+    "cpuid_count",
+    "xgetbv_count",
+    "insn_count",
+    "invalid_count",
+    "modern_total",
+    "vector_total"
+   ],
+   "aarch64": [
+    "lse_total",
+    "lse_outlined",
+    "lse_inline",
+    "dotprod_total",
+    "i8mm_total",
+    "bf16_total",
+    "sve_total",
+    "sve_pred_total",
+    "mrs_id_count",
+    "word_count",
+    "ext_total"
+   ]
+  }
+ },
+ "wheels": [
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.34",
+    "max_glibc": "2.34",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "794aba4fa4e3ee0dc3ab9e4dbd222732e49dc04ac06d2014e26aecc4487641b6"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "ambers-0.4.6-cp312-cp312-manylinux_2_34_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.34",
+    "max_glibc": "2.34",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "45354de54d7ffc35ba99ad23f2a4ccef287d5c4a9811feb654f396059bfed391"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "ambers-0.4.6-cp313-cp313-manylinux_2_34_x86_64.whl",
+   "python": "3.13",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.34",
+    "max_glibc": "2.34",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "2d6c34fd0f0deb4a91654f081357e20daab1a96a2fb2437a424407cc91b1f107"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "faiss_cpu-1.13.2-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 5,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 2,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "19c9d4743207220530443f42306b6f6194fe9c576cedbb1f8cd0832caf6ee4bd"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "imagededup-0.3.3.post1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.11",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "80f6bdc5ac3dab7ea22cd1ff10854f982f86b13c86460913d0f2661a214e2913"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "imagededup-0.3.3.post2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.11",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "177f65f8b6fdd527ec2310c7494ad4753d98da3372fd2d525d0d0408d7a493fc"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "imagededup-0.3.3.post2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "de1b246437ca61555cb58ccf61045071a429cdbac7ab124fabe30f03cf92391e"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "imops-0.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 21,
+    "flagged_count": 20,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.28",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "637e3a14d110622a713d199486b0ab44e3a168e0ead7e9f50d3ad17e71ae09ea"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "imops-0.12.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 21,
+    "flagged_count": 20,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "ccd1206551fe30db62404d760d4f0f0a5b7f03cf5001eb07b35ebb054fdc69cb"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "imops-0.12.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.14",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 21,
+    "flagged_count": 20,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "24f22746b827bfa32aa0fcc7e17b6dcf8e08555b23b037ceff774cc00c069b09"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "ipctk-1.6.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.11",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "warning",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 1,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "fbb0ad8fc45fbf236dde4ece5e509a985fa8626ce21f6199694d4b55c29873d0"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "ipctk-1.6.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "warning",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 1,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "9f1373e83c054584b6f5532963cd5805503399d3c0190b30661e5376b75d5c00"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "ipctk-1.6.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.14",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "warning",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 1,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "49ba28600a1ea761d32eac956418fb7caf9096079de06fdb253b50acfcc5fd56"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "lancedb-0.29.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.16",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "09ddd479b3d94c06ec7f4622f3503027362908e15a675996bc4c9b4036473ae3"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "lancedb-0.30.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.16",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "629c5f65b24f57a1fb55c29ac8fe54efb184e18fbb5cbf9d998a76588cf91161"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 22,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "22766ca27c208b29fe296c53788bf47b1ac71b0f77394ec6deac118af4f40ffc"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "opencv_python_headless-4.12.0.88-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 15,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "e2ec736ebf7d1f8b17ae6db042cfc7b58d86e88259089aeb3c3e8d04d0ca69e2"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "polars_bio-0.37.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.16",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "d0e79567ffdcec63831485fb3fa624294355246e2f50cddd9b670d43f347a135"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "polars_bio-0.38.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.16",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "8683f79c7d470012fa684acb3729e1112cab10aaa2baf3ae1f57bbf529b87272"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "polars_lts_cpu-1.33.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "cdbabfe8bcf578d11c9ff9fd7f16dcc94faf9b1ea21fd088c0cfe2813ebb4f99"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "pyarrow-20.0.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 36,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "9e9f8f6afdae14176f92e1764144e3c3b55c48f6f36de3778852931116171bb1"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "pybase64-1.5.3-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.5",
+    "max_glibc": "2.2.5",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "b6da22ce85cbe00226115dbabdd72eb022e9b7386c0e5b591720a9e538f96e12"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "pylibsparseir-0.9.0-cp314-cp314-manylinux_2_28_x86_64.whl",
+   "python": "3.14",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.28",
+    "max_glibc": "2.28",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "1082d2b049f0bb66607f55880e08a9e66cfcbace00610fb22e90dbf0c65be748"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "pywhispercpp-1.4.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 12,
+    "flagged_count": 2,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "4b00c48eea964eae2bacf41c0f146f81eb820935e6a2421bc0a6fbccaf0e16a9"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "pywhispercpp-1.5.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 18,
+    "flagged_count": 4,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "bc782dfe7d2aaecd5ee7331f77029161a581d4da5dc30f8588f7210cd3ccff5d"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 18,
+    "flagged_count": 4,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "520ade769651dbc89c3756714c2a951a391b29443df8e78e27fc7214b96459ce"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "rapidfuzz-3.14.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 6,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 2,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "9243df0173239078b47844d93ec5757b362fe16c3577f2d3a998cfedc590b06b"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "scipy-1.16.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 119,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "000c91c82c7d89fb5145863bedab11e6c485d22d6bda5340d2f059a5090eb602"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "simsimd-6.5.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 2,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "0701e20d598163ea48086c07a520982b123f16cccb341285fd485f139811d64e"
+  },
+  {
+   "arch": "x86_64",
+   "group": "inputs",
+   "filename": "stringzilla-5.3.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "deccaa57e9a296d2b30691d64a42357d0d2247aea364eafee22eb535c8ca5220"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "ipctk-1.6.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.13",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "warning",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 1,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "21d9a9430e2e4248e96235b0d45ef04d751769d186983000c702418b84a62065"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "imops-0.12.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.11",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 21,
+    "flagged_count": 20,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "56c476bfb128d66e62ab6149cb777d7b80a196913029028c4983295118234be3"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "imops-0.12.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.13",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 21,
+    "flagged_count": 20,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "2fad3a52c683e6fcc453645487dc5236891fbdbda670c5ff519f4cc418c6f6d5"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "ambers-0.4.6-cp314-cp314-manylinux_2_34_x86_64.whl",
+   "python": "3.14",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.34",
+    "max_glibc": "2.34",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "178947cc2acebc8360aab0530373fafccb23feff72da3fa4b3702f3a16c98555"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "pywhispercpp-1.5.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.11",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 18,
+    "flagged_count": 4,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "f90ffd4aec10c2d97790d1a4bf19d65ef194adb4646a24842340718a810ffa63"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "pywhispercpp-1.5.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.13",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 18,
+    "flagged_count": 4,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "b58685aa44ea343e80f0af81f3feb486eaa3ff297de55460574718d9f9186863"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "pywhispercpp-1.5.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.14",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 18,
+    "flagged_count": 4,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "8f82b7c0977eb5f375303774d4956e6fa32db19984826834c3dbacbc9db5aaec"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "polars_bio-0.36.2-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.16",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "3764f193a8802f468464cde7927536b7af5ffe0b47f7e56ee50bf3f769ebfefb"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "lancedb-0.30.1-cp39-abi3-manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "SIGILL",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 1,
+    "flagged_count": 1,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.28",
+    "max_glibc": "2.28",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "3436f14cf59bf28f29f22333b30cff0bb4d7083ccc6f9e9d94a09154160ca962"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "ipctk-1.6.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.14",
+   "qemu_nehalem": "guard",
+   "expected": {
+    "verdict": "warning",
+    "elf_count": 2,
+    "flagged_count": 0,
+    "warning_count": 1,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "48fb076de1eb53bb2c2e4957db90d93e1e58b8b183002e22c0779759c7c21c62"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "imagededup-0.3.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "169fd346bcf3c4343f5eab990c87a4c5f95eb7d22f02c84ae484516d5099e698"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "ambers-0.4.7-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.14",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "05b501ed5fadadb2e925ed7a4224fc225271fc2a63d90d01c75efbd32c74efa1"
+  },
+  {
+   "arch": "x86_64",
+   "group": "additional",
+   "filename": "imops-0.13.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "python": "3.12",
+   "qemu_nehalem": "OK",
+   "expected": {
+    "verdict": "flagged",
+    "elf_count": 21,
+    "flagged_count": 9,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "92d39bf9456fc9a012252bddaa3eb5543cb7fc2d4b7620284f9806aa422af009"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 20,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "a3868aee4843d4b50d9416a3130474e32f5dc2a546e3dfd221a4647a5f39b286"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 109,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "17733a208d4bed99e379d73b635c60b0ece1e4a65ae07425a3ef16bc783c88d2"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 26,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "01c975ec98005a0d2bf271977f20d17c2eeb91f3fb2d7a45555afe01949f3171"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "cryptography-51.0.1-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "bf5294e4cb9218f4236100b7a350336d094383e8cf6245b50d6ab109be5dc85b"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "37906166e8bcb22b46216bdb7b5256b28191d14e18b6fc32a0d6d82c37809730"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "orjson-3.13.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "3cbf365eff30d0a6802b41a5da9a1dd034c8810f59884847980282e025198848"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "lxml-6.2.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 7,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "0357196f761d2201f12b44e444056a81d904c7ea9f619ba7174cb45ade6d4f18"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "pyyaml-6.0.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "2aaaf36461af80ce4187b8b56ce3a3c666a90e339686298f56ed7527289d343e"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "4df435033f954d394358ac07114ec0c4f49e1d8c6398feb235b1b4ac8d7de237"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "4ce25aa9dde6eb4ded79f4c75905bb37f91c69db508ed2638fd78a96310abe95"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "ea920e11d644b60cb414786da98e1b695183a32f4f9a53b02d165b89ac2fd599"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "regex-2026.12.19-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "c9e78f6bc9634f5b873c22fcf6742d3b75a9881f212e4ebe66d8e0cd5b43b0d8"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 45,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "16185b94c97db437e0c66a20ec78523de9fa9ff8da9b345d58ab71ed9a489d4f"
+  },
+  {
+   "arch": "aarch64",
+   "group": "design",
+   "filename": "aiohttp-3.14.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 4,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "a85befaff31b82e1b8e4bfc82eee50601fb4530c530f02eae47566b7dc2e6918"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "grpcio-1.86.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "02d1c705bc151780dd58a49141583da29a2dd6177780f448cc508b0020860bd5"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "zstandard-0.26.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 2,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "cb7cc50c308aa3acdf59380d0cfcd0c6ff301b257481111b00bc9a9b70d53f59"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "msgpack-1.2.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "d9c4e231b2c477196cc8bb8e14aab7a9bbfc8e704ff07a58e4fba22b58666133"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "bcrypt-5.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "c3631a0ea041c2222c40cb0ec6928624dba1787ce9a0a3e82eb57a1b30723d9e"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "5d9c9ff8a7b7a45cdfd7c3e7eb0890fa0b43d1229dba531d2e3675fe63b2e3e3"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "pyzmq-27.3.0-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 3,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.26",
+    "max_glibc": "2.25",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "6a4a283374b108704b861940ebccf5f518fea8063727d875251bb475aeb49fb1"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "greenlet-3.5.6-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 3,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "1878368cb189fed04837501dd2cdaa62e19fe39eefe017db610b59ee3672acd2"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "ujson-6.1.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "5b760cce418f7d6c49ef4e9c24596cc8e4d8bf449c70d5d05707d3165415a123"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "shapely-2.2.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 5,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "c12db2dc9403ac72415f4bee8c7920ed8d67f2da2b9c46ff94b01588d0e30a87"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 69,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "88dbcf1be916686e3930b41ebc0be461d268c93c708d3a40827f91f649ebcaf2"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "matplotlib-3.11.2-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 8,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.26",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "06a9d88ce58d616a3374473fd7b32d8d70bfaaeb12bbd5af038a6e7896ed7bcf"
+  },
+  {
+   "arch": "aarch64",
+   "group": "holdout",
+   "filename": "pynacl-1.6.2-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "5bdacc294f7f6cc7adc46c56b274fa09a2b4a83e6576e05808d71c340f1d1ca9"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 18,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "2c62520dd8b989352dd9ac9f17b3260aafd8f95ea7e71ba38320edb7a006a248"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "ambers-0.6.0-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "d454ee073497bf0ac9185e683887ad405418c536eeb7b0e89e266ad0af32553e"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "faiss_cpu-1.16.1-cp310-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 5,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.27",
+    "max_glibc": "2.27",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "aeb3af38b3238befd49ba7e93317e34c26c9a7ae39d2332b6d79ecd5e95b7c2c"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "stringzilla-5.3.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "96867d540b829a6c6bc13ea0024abb5f966bfab33a4c25a27abc2a5a0b9e1354"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "rapidfuzz-4.0.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 5,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "dc25229d218ec00e550d0297014b216e9c29a110515c29cb8c70feca3a1df8c1"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "opencv_python_headless-5.1.0.95-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 16,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.17",
+    "max_glibc": "2.17",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "65691658f895b75a72c29770386551d34ed95e59042840109f67258ece4712c8"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "pyarrow-27.0.0-cp312-cp312-manylinux_2_28_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 40,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.28",
+    "max_glibc": "2.28",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "5038d8427cec263ed8f59831308aa3bdc3309b81eb87a78c846bbae5ce7f51e8"
+  },
+  {
+   "arch": "aarch64",
+   "group": "suspect",
+   "filename": "polars-1.33.1-cp39-abi3-manylinux_2_24_aarch64.whl",
+   "expected": {
+    "verdict": "clean",
+    "elf_count": 1,
+    "flagged_count": 0,
+    "warning_count": 0,
+    "unreadable_count": 0,
+    "skipped_siblings": 0,
+    "skipped_non_linux_binaries": 0,
+    "skipped_other_binaries": 0,
+    "claimed_manylinux": "2.24",
+    "max_glibc": "2.18",
+    "glibc_mismatch": false
+   },
+   "members_sha256": "e21fcec188e2f0a8a3f0010e83643334ce0bb6445e555ab8657012f6a983817d"
+  }
+ ]
+}

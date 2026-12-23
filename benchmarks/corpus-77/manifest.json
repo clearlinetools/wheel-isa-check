@@ -1,0 +1,775 @@
+{
+ "corpus": "corpus-77",
+ "wheels": [
+  {
+   "arch": "x86_64",
+   "package": "ambers",
+   "version": "0.4.5",
+   "filename": "ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/dd/4c/0cb4d281f372c3693f39abbbd6b12225311ba3f7b871404fa06ec9297539/ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl",
+   "sha256": "46ce89f41b30d7fb5775cfc1ded949b94e9051c5ebea39bdf7ac0afb895724dc",
+   "bytes": 1189909,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ambers",
+   "version": "0.4.6",
+   "filename": "ambers-0.4.6-cp312-cp312-manylinux_2_34_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/f4/59/0ea8287456471857afde64dcdf1c8230e6b195345c2bb61a5ed95280032c/ambers-0.4.6-cp312-cp312-manylinux_2_34_x86_64.whl",
+   "sha256": "1d15b3a7dd5323fdda85e7d4206bbb6bbd220c9d33aca691e62206e5c63d7c57",
+   "bytes": 1200748,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ambers",
+   "version": "0.4.6",
+   "filename": "ambers-0.4.6-cp313-cp313-manylinux_2_34_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/26/77/f9306c3244d7a3167e250e400c9ac7f0b01a76abab5975c660583e95b6e4/ambers-0.4.6-cp313-cp313-manylinux_2_34_x86_64.whl",
+   "sha256": "8410cf8285f5bb7be1271990e1e556fbb56b34b86c52deadad76dd3e069d366c",
+   "bytes": 1194767,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "faiss-cpu",
+   "version": "1.13.2",
+   "filename": "faiss_cpu-1.13.2-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/e7/e1/a5acac02aa593809f0123539afe7b4aff61d1db149e7093239888c9053e1/faiss_cpu-1.13.2-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "ab88ee287c25a119213153d033f7dd64c3ccec466ace267395872f554b648cd7",
+   "bytes": 23845772,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imagededup",
+   "version": "0.3.3.post1",
+   "filename": "imagededup-0.3.3.post1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/70/62/eed68136b7a50311083b3f54867bf20c4510dd65ed8c063913b1372f9fbb/imagededup-0.3.3.post1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "c96399ea50a4738f3adf4ab1107629fb109322875161dad8013756b223d96ac3",
+   "bytes": 299115,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imagededup",
+   "version": "0.3.3.post2",
+   "filename": "imagededup-0.3.3.post2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/0f/b0/0fb65c3191ab1f253834473ba52652851c14fd4bff8c9d6a8cddd159c37a/imagededup-0.3.3.post2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "4a00e57e85a464d52e8a1285248a030fb59719d33bd26b6852af71b8d5bf4bd8",
+   "bytes": 307383,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imagededup",
+   "version": "0.3.3.post2",
+   "filename": "imagededup-0.3.3.post2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/57/71/7032085abbdbf5c23efe53dad32a015cc6a53fcf1573e6cd881b2cc84043/imagededup-0.3.3.post2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "f935e05a9015535aba7f4ea5de9d9555688a031b8aa412b98468dd4c837bffef",
+   "bytes": 318638,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imops",
+   "version": "0.11.0",
+   "filename": "imops-0.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/27/e9/4de4a6e3655a9325f5ff8f6d8c2eec016a7f023c8e34c45f3374957910a5/imops-0.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+   "sha256": "a785328631b278c58a5f1a1b5d29597213a2e364a6991842c7fd725f4ad6d2cd",
+   "bytes": 20867865,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imops",
+   "version": "0.12.0",
+   "filename": "imops-0.12.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/02/e3/41f92a435619ed12ade6709882ac5136f34df827c9338c9f4183edb6e90c/imops-0.12.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "a610bb77be89ae473096de3054def72551daae13e112a2c5963ae0bfd03b3aab",
+   "bytes": 21645071,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imops",
+   "version": "0.12.0",
+   "filename": "imops-0.12.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/5b/b3/ca5d1ad7ed9ed475fa3774af76cfa41034bb6e4baaa763196cec559cd1d8/imops-0.12.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "831459119acf18f523e35c56128ebfd9f4f2753d92034dd6b0bb98c25d9504d1",
+   "bytes": 21322815,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ipctk",
+   "version": "1.6.1",
+   "filename": "ipctk-1.6.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/db/8a/b88284e2ec351c854de6e7e69bb2eaff6680df152fd55738ce2ef9e3a716/ipctk-1.6.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "8a490beb4dc9b464c593d2a578e2fc88c44f50e85ce1e6d17a3a7a2fdb21e570",
+   "bytes": 2908179,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ipctk",
+   "version": "1.6.1",
+   "filename": "ipctk-1.6.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/dc/14/3b221c41f20807f6f2399a67dfcaf8d51dd37a3584b6a0c3750e7abf602c/ipctk-1.6.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "f47fbd44c2acc720ef3ccf2ce15def0a887f7e2b92133fee08261b8658547071",
+   "bytes": 2937055,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ipctk",
+   "version": "1.6.1",
+   "filename": "ipctk-1.6.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/51/20/32ce7050fcb9a7c02856906801f94d3e9b0e1921b7aa1818df0057fb83e1/ipctk-1.6.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "1170d74525a736705c9388be8982008f0d05092438d8b49884adeaa69eea44b5",
+   "bytes": 2969654,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "lancedb",
+   "version": "0.29.2",
+   "filename": "lancedb-0.29.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/66/21/153a42294279c5b66d763f357808dde0899b71c5c8e41ad5ecbeeb8728df/lancedb-0.29.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "636939ab9225d435020ba17c231f5eaba15312a07813bcebcd71128204cc039f",
+   "bytes": 47186355,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "lancedb",
+   "version": "0.30.2",
+   "filename": "lancedb-0.30.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/ef/d1/ea8b74a8b56dd4925cc9cb9cc23c7d9675708a7f6b33d22136dc7bb34dbc/lancedb-0.30.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "3aef5538db9cd82af79c90831035b4d67e9aa182ef73095a1b919caddf9bb7a5",
+   "bytes": 46619289,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "numpy",
+   "version": "2.3.5",
+   "filename": "numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/b6/23/2a1b231b8ff672b4c450dac27164a8b2ca7d9b7144f9c02d2396518352eb/numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28",
+   "bytes": 16606086,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "opencv-python-headless",
+   "version": "4.12.0.88",
+   "filename": "opencv_python_headless-4.12.0.88-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/89/53/e19c21e0c4eb1275c3e2c97b081103b6dfb3938172264d283a519bf728b9/opencv_python_headless-4.12.0.88-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "236c8df54a90f4d02076e6f9c1cc763d794542e886c576a6fee46ec8ff75a7a9",
+   "bytes": 54023419,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "polars-bio",
+   "version": "0.37.0",
+   "filename": "polars_bio-0.37.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/e2/4f/521b81f897d1e235880697465e6dda6c8287412bdcf325b76233c4f98a88/polars_bio-0.37.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "ee043a20d91c5fd2d7eec9bccccbaf81e57239a3c595ac5414ac346a27eb9d05",
+   "bytes": 94554735,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "polars-bio",
+   "version": "0.38.0",
+   "filename": "polars_bio-0.38.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/d0/c8/5056424416e30a73db3ecd8289d522b6cc7a77503048bb47e2236613b1b7/polars_bio-0.38.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "0ace874675f20e8f7489b307de2b26dd4098ffef0f164db7661b6851dda9876b",
+   "bytes": 66024716,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "polars-lts-cpu",
+   "version": "1.33.1",
+   "filename": "polars_lts_cpu-1.33.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/27/fb/4dcff801d71dfa02ec682d6b32fd0ce5339de48797f663698d5f8348ffe7/polars_lts_cpu-1.33.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "656b530a672fe8fbd4c212b2a8481099e5cef63e84970975619ea7c25faeb833",
+   "bytes": 39585825,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pyarrow",
+   "version": "20.0.0",
+   "filename": "pyarrow-20.0.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/af/a9/3bdd799e2c9b20c1ea6dc6fa8e83f29480a97711cf806e823f808c2316ac/pyarrow-20.0.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "2c3a01f313ffe27ac4126f4c2e5ea0f36a5fc6ab51f8726cf41fee4b256680bd",
+   "bytes": 42421775,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pybase64",
+   "version": "1.5.3",
+   "filename": "pybase64-1.5.3-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/db/cb/792484e68dc5965b18ff7f2747e84505d30cb49eaee1eea7482b0f685354/pybase64-1.5.3-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+   "sha256": "a60b8c18ad944fd732a70dd6db071ecd99ea1190876726dd12010d5dd66b5356",
+   "bytes": 55273,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pylibsparseir",
+   "version": "0.9.0",
+   "filename": "pylibsparseir-0.9.0-cp314-cp314-manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/ab/04/ce3432b11e886099884a1c54a06feceb9d5fa3758f872146e3634e669639/pylibsparseir-0.9.0-cp314-cp314-manylinux_2_28_x86_64.whl",
+   "sha256": "79c02de1cc188f067ff342048f365cd8c221a193fe7bdc368e7b98c62ce646d3",
+   "bytes": 1617352,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pywhispercpp",
+   "version": "1.4.1",
+   "filename": "pywhispercpp-1.4.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/b0/5f/6ad9e807bf705c053a87078aec118f1d154247418a592a2ac0a7622b0539/pywhispercpp-1.4.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "aef812596e4726a76c8b5a090d3e4f0ad9e2ebc70f004164ec754a60aaf56446",
+   "bytes": 2630413,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pywhispercpp",
+   "version": "1.5.0",
+   "filename": "pywhispercpp-1.5.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/6b/a7/d8b196d1fa83ec6072c32e021f1987079bbeb25009a4fe7a10967d02b249/pywhispercpp-1.5.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "6ad4071772eb9dad59a741611e44e3819e6249c46e295ab8468609d03c6e4232",
+   "bytes": 4437117,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pywhispercpp",
+   "version": "1.5.1",
+   "filename": "pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/fe/e2/0509ccac8e2c89489a1b800aa0e45a79ff3a3c86cb7c0a335c81bbebc89b/pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "973eafb3c27f4bc67f5e13f92491f91cee4ae0dd2d50c1b19c610f34c9ded9d8",
+   "bytes": 4675850,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "rapidfuzz",
+   "version": "3.14.3",
+   "filename": "rapidfuzz-3.14.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/30/83/80d22997acd928eda7deadc19ccd15883904622396d6571e935993e0453a/rapidfuzz-3.14.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "6c5f545f454871e6af05753a0172849c82feaf0f521c5ca62ba09e1b382d6382",
+   "bytes": 3154947,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "scipy",
+   "version": "1.16.3",
+   "filename": "scipy-1.16.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/79/2e/415119c9ab3e62249e18c2b082c07aff907a273741b3f8160414b0e9193c/scipy-1.16.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "72d1717fd3b5e6ec747327ce9bda32d5463f472c9dce9f54499e81fbd50245a1",
+   "bytes": 35676692,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "simsimd",
+   "version": "6.5.16",
+   "filename": "simsimd-6.5.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/3c/28/7ae846998728326759eab771afd83ad721b6c10e9cef7da2b5ca9bdd4a7b/simsimd-6.5.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "12ae4f5f2ade1152d2d3a0094f56fae636204d40595b385ea9b304410647a353",
+   "bytes": 583515,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "stringzilla",
+   "version": "5.3.2",
+   "filename": "stringzilla-5.3.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/27/d3/7d406f798a199580b7dac78665ef0c0182708b44df186aec7693f66eac49/stringzilla-5.3.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "76711faaad7ca263d0abab0de69321d181d8b5e418eec13f7c47398d7f154cf7",
+   "bytes": 4220203,
+   "group": "inputs"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ipctk",
+   "version": "1.6.1",
+   "filename": "ipctk-1.6.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/f9/81/d2f46777cd375aa1e591fd8c0b13c870f43974320ac6ee104824b6548ea4/ipctk-1.6.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "64713c1477c791554f1d7307ed47ba9671d3b8bfa2534a067e4c58aa2f248e9c",
+   "bytes": 2971622,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imops",
+   "version": "0.12.0",
+   "filename": "imops-0.12.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/53/de/9ff162d85c28c983f2cf6afc69b78e7d86c4f3048ec65343d8991790eb08/imops-0.12.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "0586f796951d98b619e26b4e9a18d5899b6d10cf37f1723f4b1325f043b2b1c4",
+   "bytes": 21645496,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imops",
+   "version": "0.12.0",
+   "filename": "imops-0.12.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/29/d8/a957106b2c856864d873da6c81a357d0dae7c18c8d576c15a7afbced492e/imops-0.12.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "c0e416770b2dc684e6b5365805c87f0f3e4b3b399ee99cd5c790ef570ed261c9",
+   "bytes": 21455153,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ambers",
+   "version": "0.4.6",
+   "filename": "ambers-0.4.6-cp314-cp314-manylinux_2_34_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/51/c1/b43747ab1b21d702137e3923f96066542152699bd9b7af68f5bd6e87c7fc/ambers-0.4.6-cp314-cp314-manylinux_2_34_x86_64.whl",
+   "sha256": "aa2fc0d740cb9a89f3614987342acd9fdb75793066025e94bce8b1047e9f9d19",
+   "bytes": 1201928,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pywhispercpp",
+   "version": "1.5.1",
+   "filename": "pywhispercpp-1.5.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/72/dc/fb7a441ea45bcc3449f06ad3d6f7f8c6c0705e4a3d62a70f0635c83481b7/pywhispercpp-1.5.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "a70839d9a1f569e1e5424f27ed01a32133d658beae4cd1459eb39de1e0483bba",
+   "bytes": 4673602,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pywhispercpp",
+   "version": "1.5.1",
+   "filename": "pywhispercpp-1.5.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/39/d6/157f5c0b4b35a8671570a93228bb63eb9cc3fa3bd1c35f2e66375f35889c/pywhispercpp-1.5.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "3078c551ae2ee638292333eaa982481c1118306971e4bbe376a24fedf759acf1",
+   "bytes": 4675987,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "pywhispercpp",
+   "version": "1.5.1",
+   "filename": "pywhispercpp-1.5.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/c8/7f/bee4244647d2cb4ac9cd5a0ff678e5f835b46e3282602421043a869ee828/pywhispercpp-1.5.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "fb9d0ba10ddb7414ec0ce6f8c56d8cb3c0b156e6e68e771418a363af6891b321",
+   "bytes": 4676340,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "polars-bio",
+   "version": "0.36.2",
+   "filename": "polars_bio-0.36.2-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/c0/d4/09b6e319fdcc6e83e680a82ce249f260e4470c8c96f917f457695b112aee/polars_bio-0.36.2-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "650f3174f097b6871ec8b0f405bf04414d13d359cc73168d3c73869939ae6914",
+   "bytes": 94388488,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "lancedb",
+   "version": "0.30.1",
+   "filename": "lancedb-0.30.1-cp39-abi3-manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/c4/f0/04895c6dc7b9fb797fb9243aa9e9aede54d1eef307bdf9562bbc0b4be5d7/lancedb-0.30.1-cp39-abi3-manylinux_2_28_x86_64.whl",
+   "sha256": "7beb23b096b7798f65aac6203deab0e4b4c9d541050f17bc38312e6cf143fafd",
+   "bytes": 46942257,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ipctk",
+   "version": "1.6.2",
+   "filename": "ipctk-1.6.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/bc/05/391ae67e6984bf72cf5460ad6968caf8d6c267a69f4ede7960e037344f17/ipctk-1.6.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "a0cdda8b19983fc078e59cf0531c890dd0a3e9157837d9509b2889763c7a43ca",
+   "bytes": 2636039,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imagededup",
+   "version": "0.3.3",
+   "filename": "imagededup-0.3.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/37/17/4bf25801a3bcd5b58d3b32743c6b8510c727dac5bc236b73200a75d92b1a/imagededup-0.3.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "d764e963a386984b6301a7cef04a31a8f070e432c7e60ecb71faa43a8237ce29",
+   "bytes": 231990,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "ambers",
+   "version": "0.4.7",
+   "filename": "ambers-0.4.7-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/4f/80/9c6d33a73923c899f4af93004a50dd293edbadd801be2db1a9270146c1a1/ambers-0.4.7-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "5c0337e7b13a05081c152f91663e589d7058d2631fec34a0680adcf72fa0192e",
+   "bytes": 1179892,
+   "group": "additional"
+  },
+  {
+   "arch": "x86_64",
+   "package": "imops",
+   "version": "0.13.0",
+   "filename": "imops-0.13.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "url": "https://files.pythonhosted.org/packages/89/fa/02f35316ef3e58a6c8d023b89d89313a87378a7f73067bfaf17d38bdae43/imops-0.13.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "353083e260ee68844dc4029efcd00f4b3cae730f99fddb9c9dc206b5afe9747f",
+   "bytes": 21370167,
+   "group": "additional"
+  },
+  {
+   "arch": "aarch64",
+   "package": "numpy",
+   "version": "2.5.5",
+   "filename": "numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/c2/22/82184e9a5b50a4a298e9f8fe0bd8cfc483672dbfea8a3b57c78e2376b139/numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "a0750f2156d53446caca85663d0b65d67214e1664b9050454a731ea1418d176a",
+   "bytes": 15284117,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "scipy",
+   "version": "1.18.1",
+   "filename": "scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/75/9a/2e71719f31eaefe0e3a1706c4a1ded94e664bfd95ffca2b219a671faee01/scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "3c085faa2cfa879c5141df483f836f4d691045a078224a670fa570fa01612d89",
+   "bytes": 34025113,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pillow",
+   "version": "13.0.0",
+   "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/3b/bb/9e30e8ed18c20800ee327a12107d5249ad8dc444867b3adfcc21654e3c71/pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "8bf295fe459343bc6093c8e5e0df60bfa189e0fcb775a22e2c2488fdeccc6c0d",
+   "bytes": 6519309,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "cryptography",
+   "version": "51.0.1",
+   "filename": "cryptography-51.0.1-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/a7/73/6be5b6f06254e4fbd438a809033da3b59d32211dad3a59b2f7745e7b9fe3/cryptography-51.0.1-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "51cc4746ce08b4c6eb6d923e2951e020f4caf4f42a9859a9e24a6fa9ca448536",
+   "bytes": 4867207,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pydantic-core",
+   "version": "2.50.5",
+   "filename": "pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/5d/55/02aacb1a5294a227e44dfba6ae921d1ffe3fd296fad6caceef3ec685d10f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "07a62d44515d674d750cfd86b7ce1dd93111be870f378d7c27b37aeb78d0cb4a",
+   "bytes": 2131910,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "orjson",
+   "version": "3.13.0",
+   "filename": "orjson-3.13.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/46/07/5d1a151bc11600434fe799e73abfc6a4d463d02e149a20e47c59d3a985ae/orjson-3.13.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "ae1d895cf7bbfd50ef34bb63bb727b14514f259f3e3f8dd010783bd38e864c6e",
+   "bytes": 129072,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "lxml",
+   "version": "6.2.1",
+   "filename": "lxml-6.2.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/0d/6d/9c7718214ea3ff395a4d79f1f8cf6446eb2b7b7ca98e573dc4f12a81142a/lxml-6.2.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "1bd7b07157545941773780dbf29556fa6ff6fb09c84fcf3338e3398c6a8c4e50",
+   "bytes": 4947346,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pyyaml",
+   "version": "6.0.5",
+   "filename": "pyyaml-6.0.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/6d/43/ac844358abf2146e2a1d89981af725d447dcce9a4dcd28e817a9f0c0c403/pyyaml-6.0.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "aabd838ca752102019b47c6306198daae637831f1baa181ffbeb6d4f14ac612d",
+   "bytes": 815143,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "markupsafe",
+   "version": "3.0.4",
+   "filename": "markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/0d/f2/8f18e0b806eb13c1f8d07d917a720831ead54253a6dec011fbc78098a6f8/markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "6a45c3d514f2436064db00d7fc8778d888f0236ebfed649b53d13a59e69ad51b",
+   "bytes": 24363,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "cffi",
+   "version": "2.1.1",
+   "filename": "cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/44/de/f98430906df1545ffde0d543dd124a7a439bc2cd32b36b9c53f805df7333/cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+   "bytes": 222389,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "psutil",
+   "version": "7.2.2",
+   "filename": "psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/63/65/37648c0c158dc222aba51c089eb3bdfa238e621674dc42d48706e639204f/psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "b0726cecd84f9474419d67252add4ac0cd9811b04d61123054b9fb6f57df6e9e",
+   "bytes": 156997,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "regex",
+   "version": "2026.12.19",
+   "filename": "regex-2026.12.19-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/e3/ea/0f219749c3b517b84214f62140bc6b17b66c6c44cbc5a2eda9bd2de026b7/regex-2026.12.19-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "de0634dd758ebf554ba93c73c9e1a2759987be0ef59fb7822a04636ac33100d2",
+   "bytes": 819403,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pandas",
+   "version": "3.1.2",
+   "filename": "pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/99/45/4eb0cdd84c095890624587d3583a18cefc93b4e1703babc2015699dfd739/pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "ac731e4a1a9b03a8d155ea65171aa37124345ef16ec8370d751386b1f1e2dd62",
+   "bytes": 11487273,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "aiohttp",
+   "version": "3.14.5",
+   "filename": "aiohttp-3.14.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/22/ff/c6615806c14aab34f82b9424ccde8ce6e417315fd57ce1c5b4d4747888e1/aiohttp-3.14.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "abfda5cb094a829f7bc25216a32f7db2e85cc65bd59910f8e7b40b3d9b224764",
+   "bytes": 1896245,
+   "group": "design"
+  },
+  {
+   "arch": "aarch64",
+   "package": "grpcio",
+   "version": "1.86.1",
+   "filename": "grpcio-1.86.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/02/77/5cba20fac007c5c14e6e31560b05b01c5d77e39ed4f53b52027fa268d9ba/grpcio-1.86.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "97486fc0edbdb0eaf772cc48b9d202753f4cc6d5f0256f8f709183daa18f998c",
+   "bytes": 7149422,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "zstandard",
+   "version": "0.26.0",
+   "filename": "zstandard-0.26.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/78/a0/d24ea7991c9b41ca197401f4a6b2996b835f34c76218632ddbd259dda169/zstandard-0.26.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "3f68086548586d383636e038ee2f339ad1b977263c34676a3e7656ac710d160a",
+   "bytes": 5066476,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "msgpack",
+   "version": "1.2.4",
+   "filename": "msgpack-1.2.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/cf/8e/272a384f2a001cfced1baab0a8abdd912d6281432670f4609d1aab718d7b/msgpack-1.2.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "9ca1e78106675f2aed07dc37b842ce19be70010ab22c5c5c04688f0840d48539",
+   "bytes": 461057,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "bcrypt",
+   "version": "5.1.0",
+   "filename": "bcrypt-5.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/40/d4/f64915c6933f8501e990e443153e834d39018882febbd071c8b30e65642b/bcrypt-5.1.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "43958e9c22d2a89d100aa9c9554e78976cea1e80fe6f08a6d14553523242e6d0",
+   "bytes": 264475,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "rpds-py",
+   "version": "2026.9.1",
+   "filename": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/42/ff/bf7d54f362748fd6a49277b9d6531c394074110fedf50ad791ec59133fbb/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+   "sha256": "2693b2728bbcc48d09a981a356954b0c47c53ff25b545856f28a889ea619f69a",
+   "bytes": 373053,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pyzmq",
+   "version": "27.3.0",
+   "filename": "pyzmq-27.3.0-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/b4/90/4fc65d7a48077f535705ac957c29a3c07fa54a1f8d2595ca2f5f1489b21c/pyzmq-27.3.0-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "ad8b828407caee77ff3ab0bdb2984ee8d48922328b226e8fda7c84a71a55dbb4",
+   "bytes": 770405,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "greenlet",
+   "version": "3.5.6",
+   "filename": "greenlet-3.5.6-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/27/89/366d2af5061eeefa5012f510d95a99c8620dcc457609838db4d538820318/greenlet-3.5.6-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "e85880b538e59a59f55117b81f208a6660ad5ac328aad9305f812d9b8bc67a0f",
+   "bytes": 611700,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "ujson",
+   "version": "6.1.0",
+   "filename": "ujson-6.1.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/84/9b/d69ed0eacb7279035300d7f680a284d6b5b6a280719046d7af031449a4e3/ujson-6.1.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "0d88d64992f640593477de2e90c2b5033b5e2082abaf3d47e7b9080b1022e705",
+   "bytes": 52372,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "shapely",
+   "version": "2.2.0",
+   "filename": "shapely-2.2.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/ae/34/b90723043091161f636fde302e850583dcebd610e798f9edd6e3245f5a2a/shapely-2.2.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "a9a380624cdd7a7e661bf15a4d1625082766f07ccd2540cb0a9e0df1ad4f6c11",
+   "bytes": 2176960,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "scikit-learn",
+   "version": "1.10.0",
+   "filename": "scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/46/4f/bc2ac8e6c624bade0e76dd1ad1a9af9926f212b556468f4345db94acc375/scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "57d8a58fffd6ce1827f74911ad06d28173dcab479caec25037add6f6306764b3",
+   "bytes": 9258139,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "matplotlib",
+   "version": "3.11.2",
+   "filename": "matplotlib-3.11.2-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/f4/84/32549e7a462dc311aed2ab62e5d2538028840b5c53a8be0195c789937c3d/matplotlib-3.11.2-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "1b9a7ad579856284135e401ecc918c5f8a017ee30539298862a109f51b971710",
+   "bytes": 10670348,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pynacl",
+   "version": "1.6.2",
+   "filename": "pynacl-1.6.2-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/1e/b4/e927e0653ba63b02a4ca5b4d852a8d1d678afbf69b3dbf9c4d0785ac905c/pynacl-1.6.2-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "8845c0631c0be43abdd865511c41eab235e0be69c81dc66a50911594198679b0",
+   "bytes": 800020,
+   "group": "holdout"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pywhispercpp",
+   "version": "1.5.1",
+   "filename": "pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/de/90/c3d8f6f76c9ce6b71aa4aca6d6baf063c1f75189b5788546707fa4e5dee5/pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "2f28d7543173082c9d953314ce752588d87a1a2f59a7da440422530480cb4b6a",
+   "bytes": 4179842,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "ambers",
+   "version": "0.6.0",
+   "filename": "ambers-0.6.0-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/a9/64/ebde31e54340fafcc1619484be457aed7bddf1812d0671d8bd8b03acdea0/ambers-0.6.0-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "3daee784a772610b83e9da2b2d9140bd5a477eff4541ffd7209c094b7bb10d71",
+   "bytes": 2884724,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "faiss-cpu",
+   "version": "1.16.1",
+   "filename": "faiss_cpu-1.16.1-cp310-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/b9/44/bbfa0224a6c48ed5ed212c1c4e9e625bb854fa2c3394c7b2b6dda7570764/faiss_cpu-1.16.1-cp310-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "c655569de413112ca9207a943e8d6941fddae56352ed590586755e17a6bbde36",
+   "bytes": 11359249,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "stringzilla",
+   "version": "5.3.2",
+   "filename": "stringzilla-5.3.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/9e/36/45fe5a906de4c60fd16259383bc7d0b50e69ffd5dc61474fc18cd9ed2d5f/stringzilla-5.3.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "045f82562e6f168380a5be0be36a95c5143b84a2bfd6ced3761c0711d44c68f6",
+   "bytes": 3379218,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "rapidfuzz",
+   "version": "4.0.1",
+   "filename": "rapidfuzz-4.0.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/ea/7d/0131b00ec92d960ac1571687ba6e08f7b039afd03747afb46efd6307eaee/rapidfuzz-4.0.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+   "sha256": "c87b915070d52ef9859f71e0e6c2969ad921de74f8bbda7e24dcdd44bc13b7b2",
+   "bytes": 1583346,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "opencv-python-headless",
+   "version": "5.1.0.95",
+   "filename": "opencv_python_headless-5.1.0.95-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/8c/2a/e42c34358d69a26bd5e88ba9241437c58b78876cf0d13ecc09df9042ed4f/opencv_python_headless-5.1.0.95-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "sha256": "58835db7491d6564e816c4fbbedffe72afa3976dc19ccd7439916ec0e534f6c2",
+   "bytes": 35797194,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "pyarrow",
+   "version": "27.0.0",
+   "filename": "pyarrow-27.0.0-cp312-cp312-manylinux_2_28_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/00/29/b213128300699c24889e0a69ac547fd2c1b933a5265af7b064c3157229c8/pyarrow-27.0.0-cp312-cp312-manylinux_2_28_aarch64.whl",
+   "sha256": "445cf09ebd76cd75afa74d1950ad77b6cd74b3be6a0daa8eb454a186d0989001",
+   "bytes": 59901059,
+   "group": "suspect"
+  },
+  {
+   "arch": "aarch64",
+   "package": "polars",
+   "version": "1.33.1",
+   "filename": "polars-1.33.1-cp39-abi3-manylinux_2_24_aarch64.whl",
+   "url": "https://files.pythonhosted.org/packages/7a/26/4c5da9f42fa067b2302fe62bcbf91faac5506c6513d910fae9548fc78d65/polars-1.33.1-cp39-abi3-manylinux_2_24_aarch64.whl",
+   "sha256": "094a37d06789286649f654f229ec4efb9376630645ba8963b70cb9c0b008b3e1",
+   "bytes": 36684940,
+   "group": "suspect"
+  }
+ ]
+}
