@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
 """
-wheel_isa_check.py — Zero-dependency MIT CLI for checking Linux x86-64 Python wheels (.whl)
-and ELF64 shared libraries (.so) for unguarded AVX/AVX2/AVX-512 instructions (SIGILL risk)
-and GLIBC version floors exceeding manylinux wheel tags.
+wheel_isa_check.py — Zero-dependency MIT CLI for checking Linux x86-64 and aarch64 Python wheels
+(.whl) and ELF64 shared libraries (.so) for unguarded AVX/AVX2/AVX-512 (x86-64) or
+LSE / DotProd / I8MM / BF16 / SVE (aarch64) instructions (SIGILL risk) and GLIBC version floors
+exceeding manylinux wheel tags.
 
 Every executable code section is scanned (.text, .text.hot, .text.startup, ... and any other
 SHF_EXECINSTR section except .plt*/.init/.fini) with a linear-sweep x86-64 instruction-length
 decoder, so VEX/EVEX prefixes are only counted at instruction boundaries (v0.2.0 matched raw bytes).
 Runtime-dispatch evidence is CPUID, XGETBV, STT_GNU_IFUNC symbols, R_X86_64_IRELATIVE relocations
-and imported CPU-feature symbols such as libgcc's __cpu_model. Mach-O, PE and non-x86-64 ELF files
-are counted as skipped, never as checked.
+and imported CPU-feature symbols such as libgcc's __cpu_model.
+
+aarch64 (EM_AARCH64, v0.4.0): instructions are fixed 32-bit words, so each word of the same code
+sections is matched against the A64 encodings of LSE atomics (ARMv8.1: CAS/CASP/SWP/LD<op>), DotProd
+(SDOT/UDOT), I8MM, BF16 and the SVE/SVE2 encoding space. LSE inside the libgcc/compiler-rt
+"outline atomics" helpers (guarded by a flag test, CBZ/CBNZ on x16) is counted separately and never
+reported. Runtime-dispatch evidence is an imported getauxval-style symbol, an MRS read of an ID
+register, STT_GNU_IFUNC symbols and R_AARCH64_IRELATIVE relocations. NEON (Advanced SIMD) is the
+aarch64 baseline and is not reported.
+
+Mach-O, PE and other ELF machines are counted as skipped, never as checked.
 
 Exit codes: 0 = no blocking finding, 1 = flagged or unreadable archive, 2 = usage error.
 `--fail-on-warning` also blocks on warnings and on binaries that could not be analyzed.
@@ -20,6 +30,7 @@ Clearline Tools · MIT License · https://clearlinetools.github.io/wheel-native-
 from __future__ import annotations
 
 import argparse
+import array
 import hashlib
 import json
 import pathlib
@@ -31,13 +42,14 @@ import zipfile
 import zlib
 from typing import Any
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 INFO_URI = "https://github.com/clearlinetools/wheel-isa-check"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
 ELF_MAGIC = b"\x7fELF"
 EM_X86_64 = 62
+EM_AARCH64 = 183
 SHT_RELA = 4
 SHT_NOBITS = 8
 SHT_DYNSYM = 11
@@ -47,6 +59,7 @@ PT_LOAD = 1
 PF_X = 0x1
 STT_GNU_IFUNC = 10
 R_X86_64_IRELATIVE = 37
+R_AARCH64_IRELATIVE = 1032
 MAX_VERNEED_RECORDS = 65536
 
 # Rule thresholds.
@@ -65,6 +78,22 @@ CPU_FEATURE_IMPORTS = (
     "__x86_get_cpuid_feature_leaf", "_dl_x86_get_cpu_features", "av_get_cpu_flags", "OPENSSL_ia32cap_P",
 )
 
+# aarch64 (v0.4.0). Undefined dynamic symbols through which a binary learns the CPU features at run time.
+# `getauxval` and `__getauxval` (libgcc outline atomics) are the two seen in the 2026-12-23 PyPI corpus;
+# the others are documented entry points of compiler-rt, libgcc, FreeBSD, Android, OpenSSL and FFmpeg.
+A64_CPU_FEATURE_IMPORTS = (
+    "getauxval", "__getauxval", "elf_aux_info", "android_getCpuFeatures",
+    "__aarch64_cpu_features", "__init_cpu_features", "__init_cpu_features_resolver",
+    "__aarch64_have_lse_atomics", "OPENSSL_armcap_P", "av_get_cpu_flags",
+)
+# A family counts only from 2 instructions (one stray data word in .text can match an encoding), SVE only
+# when at least 8 words of the SVE space come with a PTRUE/WHILE predicate setup, and the blocking verdict
+# needs 24 such instructions (the same count as WIDESPREAD_MIN_MODERN).
+A64_FAMILY_MIN = 2
+A64_SVE_MIN = 8
+A64_FLAG_MIN = 24
+A64_OUTLINE_WINDOW = 3  # a CBZ/CBNZ on x16 at most this many words before an LSE instruction, no RET between
+
 MACHO_THIN = {b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe"}
 MACHO_FAT = {b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"}
 ELF_MACHINES = {3: "x86", 21: "ppc64", 22: "s390x", 40: "arm", 62: "x86-64", 183: "aarch64", 243: "riscv"}
@@ -72,8 +101,9 @@ ELF_MACHINES = {3: "x86", 21: "ppc64", 22: "s390x", 40: "arm", 62: "x86-64", 183
 SIBLING_RE = re.compile(r"[_-](?:avx(?:2|512)?|sse\d+)(?=\.)", re.IGNORECASE)
 BINARY_NAME_RE = re.compile(r"\.(?:so(?:\.\d+)*|pyd|dll|dylib)$", re.IGNORECASE)
 GLIBC_RE = re.compile(r"^GLIBC_([0-9]{1,4})\.([0-9]{1,4})(?:\.([0-9]{1,4}))?$")
-MANYLINUX_RE = re.compile(r"manylinux_(\d{1,4})_(\d{1,4})_x86_64", re.IGNORECASE)
-LEGACY_MANYLINUX = {"manylinux1_x86_64": "2.5", "manylinux2010_x86_64": "2.12", "manylinux2014_x86_64": "2.17"}
+MANYLINUX_RE = re.compile(r"manylinux_(\d{1,4})_(\d{1,4})_(?:x86_64|aarch64)", re.IGNORECASE)
+LEGACY_MANYLINUX = {"manylinux1_x86_64": "2.5", "manylinux2010_x86_64": "2.12", "manylinux2014_x86_64": "2.17",
+                    "manylinux2014_aarch64": "2.17"}
 # Failures zipfile raises for damaged, encrypted or unsupported members.
 ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, OSError, RuntimeError, ValueError)
 
@@ -111,6 +141,22 @@ RULES: list[tuple[str, str, str, str]] = [
         "The archive or binary could not be analyzed",
         "The file is truncated, damaged or has no scannable code. This is not evidence that it is safe.",
     ),
+    # v0.4.0 rules are appended so that the ruleIndex of every v0.3.0 rule stays the same.
+    (
+        "aarch64-unguarded-ext", "error",
+        "Widespread aarch64 extension code in a binary that cannot check the CPU",
+        "The binary holds at least 24 LSE, DotProd, I8MM, BF16 or SVE instructions outside the compiler's "
+        "guarded outline-atomics helpers, and nothing in it can ask the CPU for these features (no getauxval-style "
+        "import, no ID-register read, no IFUNC/IRELATIVE resolver). It is likely to crash with SIGILL on ARMv8.0 "
+        "CPUs such as Cortex-A72 (Raspberry Pi 4, Graviton1). Build for the armv8-a baseline (no -mcpu=native), "
+        "or dispatch at run time. This is a static heuristic; confirm on such a CPU or under qemu -cpu cortex-a72.",
+    ),
+    (
+        "aarch64-ext-without-guard", "warning",
+        "aarch64 extension code without a detected runtime guard",
+        "A few LSE, DotProd, I8MM, BF16 or SVE instructions were found and nothing in the binary can ask the CPU "
+        "for these features. Check that the caller tests CPU support first.",
+    ),
 ]
 
 
@@ -141,7 +187,7 @@ def is_elf64_x86_64(data: bytes) -> bool:
 
 
 def classify_binary(data: bytes) -> tuple[str, str]:
-    """Return (kind, label). kind: elf64-x86-64 | elf-truncated | elf-other | macho | pe | unknown."""
+    """Return (kind, label). kind: elf64-x86-64 | elf64-aarch64 | elf-truncated | elf-other | macho | pe | unknown."""
     magic = data[:4]
     if magic == ELF_MAGIC:
         if len(data) < 20:
@@ -150,6 +196,8 @@ def classify_binary(data: bytes) -> tuple[str, str]:
         machine = struct.unpack_from(order + "H", data, 18)[0]
         if data[4] == 2 and data[5] == 1 and machine == EM_X86_64:
             return ("elf64-x86-64", "ELF64 x86-64") if len(data) >= 64 else ("elf-truncated", "ELF (truncated header)")
+        if data[4] == 2 and data[5] == 1 and machine == EM_AARCH64:
+            return ("elf64-aarch64", "ELF64 aarch64") if len(data) >= 64 else ("elf-truncated", "ELF (truncated header)")
         bits = {1: "32", 2: "64"}.get(data[4], "?")
         return "elf-other", f"ELF{bits} {ELF_MACHINES.get(machine, f'machine {machine}')}"
     if magic in MACHO_THIN:
@@ -223,7 +271,10 @@ def _exec_segments(data: bytes) -> list[tuple[str, int, int]]:
     return out
 
 
-def _count_dynsym(data: bytes, sec: dict[str, Any], strings: bytes) -> tuple[int, list[str], list[str]]:
+def _count_dynsym(data: bytes, sec: dict[str, Any], strings: bytes,
+                  feature_names: tuple[str, ...] | None = None) -> tuple[int, list[str], list[str]]:
+    if feature_names is None:
+        feature_names = CPU_FEATURE_IMPORTS
     ifunc_count = 0
     pyinit: list[str] = []
     cpu_imports: set[str] = set()
@@ -234,21 +285,25 @@ def _count_dynsym(data: bytes, sec: dict[str, Any], strings: bytes) -> tuple[int
         st_name, _info, _other, shndx = struct.unpack_from("<IBBH", data, so)
         if shndx == 0 and st_name:  # undefined: provided by another library
             name = _read_cstr(strings, st_name)
-            if name in CPU_FEATURE_IMPORTS:
+            if name in feature_names:
                 cpu_imports.add(name)
         if strings.startswith(b"PyInit_", st_name):
             pyinit.append(_read_cstr(strings, st_name))
     return ifunc_count, pyinit, sorted(cpu_imports)
 
 
-def _count_irelative(data: bytes, sec: dict[str, Any]) -> int:
-    """Count R_X86_64_IRELATIVE entries: how hidden/static IFUNC resolvers appear in .rela.plt/.rela.dyn."""
+def _count_rela_type(data: bytes, sec: dict[str, Any], rtype: int) -> int:
     end = min(sec["offset"] + sec["size"], len(data))
     count = 0
     for o in range(sec["offset"], end - 23, sec["entsize"]):
-        if struct.unpack_from("<I", data, o + 8)[0] == R_X86_64_IRELATIVE:
+        if struct.unpack_from("<I", data, o + 8)[0] == rtype:
             count += 1
     return count
+
+
+def _count_irelative(data: bytes, sec: dict[str, Any]) -> int:
+    """Count R_X86_64_IRELATIVE entries: how hidden/static IFUNC resolvers appear in .rela.plt/.rela.dyn."""
+    return _count_rela_type(data, sec, R_X86_64_IRELATIVE)
 
 
 def _read_verneed(data: bytes, sec: dict[str, Any], strings: bytes) -> set[str]:
@@ -280,7 +335,7 @@ def _read_verneed(data: bytes, sec: dict[str, Any], strings: bytes) -> set[str]:
     return found
 
 
-def parse_elf64_sections(data: bytes) -> dict[str, Any]:
+def parse_elf64_sections(data: bytes, machine: int = EM_X86_64) -> dict[str, Any]:
     """Return code ranges, dispatch evidence and GLIBC versions.
 
     code_source is "sections", "segments" (no usable section table) or None (nothing to scan).
@@ -315,7 +370,10 @@ def parse_elf64_sections(data: bytes) -> dict[str, Any]:
     glibc_set: set[str] = set()
     for sec in secs:
         if sec["type"] == SHT_RELA and sec["entsize"] >= 24:
-            irelative_count += _count_irelative(data, sec)
+            if machine == EM_AARCH64:
+                irelative_count += _count_rela_type(data, sec, R_AARCH64_IRELATIVE)
+            else:
+                irelative_count += _count_irelative(data, sec)
     for sec_type in (SHT_DYNSYM, SHT_GNU_VERNEED):
         sec = next((s for s in secs if s["type"] == sec_type and s["link"] < len(secs)), None)
         if sec is None:
@@ -324,7 +382,8 @@ def parse_elf64_sections(data: bytes) -> dict[str, Any]:
         if sec_type == SHT_GNU_VERNEED:
             glibc_set = _read_verneed(data, sec, strings)
         elif sec["entsize"] >= 24:
-            ifunc_count, pyinit_symbols, cpu_feature_imports = _count_dynsym(data, sec, strings)
+            ifunc_count, pyinit_symbols, cpu_feature_imports = _count_dynsym(
+                data, sec, strings, A64_CPU_FEATURE_IMPORTS if machine == EM_AARCH64 else None)
 
     return {
         "code": code,
@@ -725,31 +784,203 @@ def _is_avx_majority(stats: dict[str, Any]) -> bool:
     )
 
 
+# --------------------------------------------------------------------------- aarch64 (v0.4.0)
+#
+# A64 instructions are 32-bit little-endian words. The masks below are the fixed bits of the encodings in
+# the Arm A-profile A64 instruction set; each was derived from LLVM 18 `llvm-mc --show-encoding` output and
+# checked against `llvm-objdump` on every aarch64 binary of the 2026-12-23 PyPI corpus (see REPORT.md).
+# The same masks are applied by the same statements in check.mjs.
+
+_A64_RET = 0xD65F03C0
+
+
+def _build_a64_top_table() -> list[int]:
+    """Candidate class by the top byte of the word; 0 = not a candidate (skipped at once)."""
+    t = [0] * 256
+    for b in range(256):
+        if b & 0x1E == 0x04:
+            t[b] = 1  # SVE/SVE2 encoding space (bits 28:25 = 0010)
+        elif b & 0x3F == 0x38:
+            t[b] = 2  # atomic memory operations share this byte with register-offset loads
+        elif b & 0x3F == 0x08:
+            t[b] = 3  # CAS/CASP share this byte with the exclusive loads and stores
+        elif b & 0x9F == 0x0E:
+            t[b] = 4  # Advanced SIMD three-same
+        elif b & 0x9F == 0x0F:
+            t[b] = 5  # Advanced SIMD by element
+        elif b == 0xD5:
+            t[b] = 6  # system instructions (MRS)
+        elif b == 0x1E:
+            t[b] = 7  # scalar floating point (BFCVT)
+    return t
+
+
+_A64_TOP = _build_a64_top_table()
+_A64_KEYS = ("lse_total", "lse_outlined", "lse_inline", "dotprod_total", "i8mm_total", "bf16_total",
+             "sve_total", "sve_pred_total", "mrs_id_count", "word_count")
+
+
+def scan_aarch64_code(code: bytes) -> dict[str, int]:
+    """Classify every 32-bit word of one executable section.
+
+    lse_total = CAS/CASP/SWP/LD<op> (ST<op> aliases included); lse_outlined = those with a CBZ/CBNZ on
+    w16/x16 in the three words before and no RET in between (the libgcc/compiler-rt outline-atomics
+    helper shape);
+    sve_total = words in the SVE/SVE2 encoding space (allocated or not); sve_pred_total = PTRUE(S)/WHILE*;
+    mrs_id_count = MRS of an ID register (op0=3, op1=0, CRn=0), the trapped-and-emulated feature probe.
+    """
+    n = len(code) >> 2
+    words = array.array("I")
+    if words.itemsize != 4:  # pragma: no cover - platforms where C unsigned int is not 32 bits
+        words = array.array("L")
+    words.frombytes(code[: n << 2])
+    if sys.byteorder == "big":  # pragma: no cover
+        words.byteswap()
+    top = _A64_TOP
+    lse = outlined = dot = i8mm = bf16 = sve = sve_pred = mrs = 0
+    for i, w in enumerate(words):
+        k = top[w >> 24]
+        if not k:
+            continue
+        if k == 1:
+            sve += 1
+            if w & 0xFF3EFC10 == 0x2518E000 or w & 0xFF20E000 == 0x25200000:
+                sve_pred += 1
+        elif k == 2 or k == 3:
+            if k == 2:
+                # size 111 0 00 A R 1 Rs o3 opc 00 Rn Rt: o3=0 is LD<op>, o3=1 with opc=000 is SWP
+                hit = w & 0x3F200C00 == 0x38200000 and (not w & 0x8000 or not w & 0x7000)
+            else:
+                # CAS; CASP (its register pairs start at an even register: bit 16 of Rs and bit 0 of Rt are 0)
+                hit = w & 0x3FA07C00 == 0x08A07C00 or w & 0xBFA17C01 == 0x08207C00
+            if hit:
+                lse += 1
+                j = i - 1
+                stop = i - A64_OUTLINE_WINDOW
+                if stop < 0:
+                    stop = 0
+                while j >= stop:
+                    x = words[j]
+                    if x == _A64_RET:  # another function ends here: its flag test does not guard this one
+                        break
+                    if x & 0x7E00001F == 0x34000010:  # CBZ/CBNZ w16|x16
+                        outlined += 1
+                        break
+                    j -= 1
+        elif k == 4:
+            if w & 0x9FE0FC00 == 0x0E809400:  # SDOT/UDOT (vector)
+                dot += 1
+            elif w & 0xBFE0FC00 == 0x0E809C00 or w & 0xDFE0FC00 == 0x4E80A400 or w & 0xFFE0FC00 == 0x4E80AC00:
+                i8mm += 1  # USDOT (vector), SMMLA/UMMLA, USMMLA
+            elif (w & 0xBFE0FC00 == 0x2E40FC00 or w & 0xFFE0FC00 == 0x6E40EC00 or w & 0xBFE0FC00 == 0x2EC0FC00
+                  or w & 0xBFFFFC00 == 0x0EA16800):
+                bf16 += 1  # BFDOT (vector), BFMMLA, BFMLALB/T (vector), BFCVTN(2)
+        elif k == 5:
+            if w & 0x9FC0F400 == 0x0F80E000:  # SDOT/UDOT (by element)
+                dot += 1
+            elif w & 0xBF00F400 == 0x0F00F000:  # opcode 1111, U=0: SUDOT/USDOT or BFDOT/BFMLAL (by element)
+                if w & 0x00400000:
+                    bf16 += 1
+                else:
+                    i8mm += 1
+        elif k == 6:
+            if w & 0xFFFFF000 == 0xD5380000:
+                mrs += 1
+        elif w & 0xFFFFFC00 == 0x1E634000:  # BFCVT
+            bf16 += 1
+    return {
+        "lse_total": lse, "lse_outlined": outlined, "lse_inline": lse - outlined, "dotprod_total": dot,
+        "i8mm_total": i8mm, "bf16_total": bf16, "sve_total": sve, "sve_pred_total": sve_pred,
+        "mrs_id_count": mrs, "word_count": n,
+    }
+
+
+def _a64_unguarded(stats: dict[str, int]) -> tuple[int, list[str]]:
+    """Extension instructions that count for the aarch64 rules, and the families they belong to."""
+    total = 0
+    families: list[str] = []
+    if stats["lse_inline"] >= A64_FAMILY_MIN:
+        total += stats["lse_inline"]
+        families.append(f"LSE={stats['lse_inline']}")
+    for label, key in (("DotProd", "dotprod_total"), ("I8MM", "i8mm_total"), ("BF16", "bf16_total")):
+        if stats[key] >= A64_FAMILY_MIN:
+            total += stats[key]
+            families.append(f"{label}={stats[key]}")
+    if stats["sve_total"] >= A64_SVE_MIN and stats["sve_pred_total"] > 0:
+        total += stats["sve_total"]
+        families.append(f"SVE={stats['sve_total']}")
+    return total, families
+
+
+def _analyze_aarch64(filename: str, parsed: dict[str, Any], info: dict[str, Any]) -> dict[str, Any]:
+    scans = [scan_aarch64_code(blob) for _, blob in parsed["code"]]
+    a64 = {k: sum(s[k] for s in scans) for k in _A64_KEYS}
+    ext_total, families = _a64_unguarded(a64)
+    a64["ext_total"] = ext_total
+    # The x86-64 counters stay present (all zero) so that consumers of v0.3.0 reports keep working.
+    stats = info["stats"] = {**_merge_stats([]), **a64}
+    imports = parsed["cpu_feature_imports"]
+    has_guard = bool(imports or a64["mrs_id_count"] or parsed["ifunc_count"] or parsed["irelative_count"])
+    signals = (
+        f"CPU-feature imports={'+'.join(imports) if imports else 0}, MRS ID reads={a64['mrs_id_count']}, "
+        f"IFUNC={parsed['ifunc_count']}, IRELATIVE={parsed['irelative_count']}"
+    )
+
+    status, rule = "clean", None
+    reason = "Baseline aarch64 code (no LSE/DotProd/I8MM/BF16/SVE outside guarded outline-atomics helpers)."
+    if ext_total and not has_guard:
+        if ext_total >= A64_FLAG_MIN:
+            status, rule = "flagged", "aarch64-unguarded-ext"
+            tail = "— high risk of SIGILL on ARMv8.0 CPUs (Cortex-A72: Raspberry Pi 4, Graviton1)."
+        else:
+            status, rule = "warning", "aarch64-ext-without-guard"
+            tail = "— unless the importer checks the CPU first, it crashes with SIGILL on CPUs without them."
+        reason = (
+            f"{ext_total} aarch64 extension instructions ({', '.join(families)}) and nothing in this binary can "
+            f"check the CPU for them ({signals}) {tail}"
+        )
+    elif parsed["truncated"]:
+        status, rule = "unreadable", "unreadable-binary"
+        reason = "Some executable code extends past the end of the file (truncated); the rest looks baseline."
+    elif ext_total:
+        reason = f"aarch64 extension code ({', '.join(families)}) with runtime detection ({signals})."
+    elif stats["lse_outlined"]:
+        reason = (f"Baseline aarch64 code; {stats['lse_outlined']} LSE instruction(s) sit in guarded "
+                  "outline-atomics helpers.")
+    if parsed["code_source"] == "segments":
+        reason += (" Section headers are unavailable: executable segments were scanned; "
+                   "GLIBC, IFUNC, IRELATIVE and imports were not checked.")
+    return _member(filename, status, reason, rule, **info)
+
+
 # --------------------------------------------------------------------------- reports
 
 def _member(filename: str, status: str, reason: str, rule: str | None = None, **extra: Any) -> dict[str, Any]:
     return {
         "filename": filename, "status": status, "reason": reason, "rule": rule,
         "glibc_max": None, "ifunc_count": 0, "irelative_count": 0, "cpu_feature_imports": [],
-        "code_source": None, "sections_scanned": [], "pyinit_symbols": [], "stats": None,
+        "code_source": None, "sections_scanned": [], "pyinit_symbols": [], "stats": None, "arch": None,
         **extra,
     }
 
 
 def analyze_elf64(filename: str, data: bytes) -> dict[str, Any] | None:
-    """Analyze one binary. Returns None when it is not an ELF64 x86-64 file."""
+    """Analyze one binary. Returns None when it is not an ELF64 x86-64 or aarch64 file."""
     kind, label = classify_binary(data)
     if kind == "elf-truncated":
         return _member(filename, "unreadable", f"{label}; not analyzed.", "unreadable-binary")
-    if kind != "elf64-x86-64":
+    if kind not in ("elf64-x86-64", "elf64-aarch64"):
         return None
+    aarch64 = kind == "elf64-aarch64"
+    arch = "aarch64" if aarch64 else "x86-64"
     try:
-        parsed = parse_elf64_sections(data)
+        parsed = parse_elf64_sections(data, EM_AARCH64 if aarch64 else EM_X86_64)
     except (struct.error, IndexError, ValueError, OverflowError) as exc:
-        return _member(filename, "unreadable", f"Malformed ELF structure: {exc}", "unreadable-binary")
+        return _member(filename, "unreadable", f"Malformed ELF structure: {exc}", "unreadable-binary", arch=arch)
 
     code = parsed["code"]
     info = {
+        "arch": arch,
         "glibc_max": parsed["glibc_versions"][-1] if parsed["glibc_versions"] else None,
         "ifunc_count": parsed["ifunc_count"],
         "irelative_count": parsed["irelative_count"],
@@ -762,6 +993,8 @@ def analyze_elf64(filename: str, data: bytes) -> dict[str, Any] | None:
         reason = ("Executable code extends past the end of the file (truncated)." if parsed["truncated"]
                   else "No executable code found (section and program headers are missing or unusable).")
         return _member(filename, "unreadable", reason, "unreadable-binary", **info)
+    if aarch64:
+        return _analyze_aarch64(filename, parsed, info)
 
     per_section = [(name, scan_x86_64_code(blob)) for name, blob in code]
     stats = info["stats"] = _merge_stats([s for _, s in per_section])
@@ -1057,12 +1290,13 @@ def _print_summary(reports: list[dict[str, Any]], stream: Any) -> None:
                 print(f"  - {m['status'].upper()}: {m['filename']} — {m['reason']}", file=stream)
     non_linux = sum(r["skipped_non_linux_binaries"] for r in reports)
     if non_linux:
-        print(f"{non_linux} macOS/Windows binary(ies) were not analyzed: this tool checks Linux x86-64 only.", file=stream)
+        print(f"{non_linux} macOS/Windows binary(ies) were not analyzed: this tool checks Linux x86-64 and aarch64 only.",
+              file=stream)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Zero-dependency Linux x86-64 Python wheel (.whl) & ELF64 (.so) SIGILL / AVX / GLIBC checker."
+        description="Zero-dependency Linux x86-64 / aarch64 Python wheel (.whl) & ELF64 (.so) SIGILL / ISA / GLIBC checker."
     )
     parser.add_argument("paths", nargs="+", help=".whl file(s), .so file(s), or directory to scan")
     parser.add_argument("--json", action="store_true", help="Emit JSON report to stdout")

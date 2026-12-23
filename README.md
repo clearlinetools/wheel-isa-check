@@ -1,227 +1,53 @@
 # wheel-isa-check
 
-**Find Linux x86-64 Python wheels that pass `auditwheel` and then crash with `SIGILL` (Illegal instruction) on CPUs without AVX.**
+**Catch Linux Python wheels that pass `auditwheel` but crash with `SIGILL` on older CPUs — x86-64 and, from v0.4.0, aarch64 (ARM64).**
 
-A wheel built with `-march=native`, or with AVX2 turned on for the whole build, still gets an ordinary `manylinux` tag. It installs cleanly and dies on import on an older CPU. `wheel-isa-check` reads the `.so` files inside the wheel and reports the ones where AVX, AVX2 or AVX-512 code is everywhere and nothing checks the CPU first.
+A **zero-dependency** MIT-licensed Python 3.9+ CLI and composite GitHub Action (standard library only) that inspects `.whl` archives and ELF64 `.so` binaries without running them.
 
-One Python file, standard library only, MIT license. Runs locally or as a GitHub Action. Current release: **v0.3.0**.
+**x86-64 (`manylinux_*_x86_64`)**
 
-- No install: [try the free browser checker](https://clearlinetools.github.io/wheel-native-abi-guard-lab.html). Drop a `.whl` or `.so`; the file stays in your browser tab and the page works offline.
-- Background: [why auditwheel passes wheels that crash with SIGILL](https://clearlinetools.github.io/blog/python-wheel-sigill-avx-check.html)
+- **Widespread unguarded AVX / AVX2 / AVX-512 (`VEX` / `EVEX`) code** across 4 KiB regions of every executable section, counted at instruction boundaries by a linear-sweep instruction-length decoder (catches `-march=native` / `-mavx2` leaks without flagging runtime-dispatched fat wheels such as NumPy)
+- **Mostly-AVX code in a binary that cannot check for AVX** (no `XGETBV`, no `IFUNC`/`IRELATIVE` resolver, no imported CPU-feature symbol): a warning (the `ipctk 1.6.1` pattern)
+- **`_avx2` / `_avx512` sibling skipping** when a baseline `.so` exists in the same wheel
 
-## Quick start
+**aarch64 (`manylinux_*_aarch64`, new in v0.4.0)**
 
-### One command
+- **LSE atomics** (ARMv8.1: `CAS`, `CASP`, `SWP`, `LDADD`/`LDCLR`/`LDEOR`/`LDSET`/`LDSMAX`/… ), **DotProd** (`SDOT`/`UDOT`), **I8MM**, **BF16** and **SVE / SVE2** code in a binary that has no way to ask the CPU for these features — the usual result of `-mcpu=native` on a Graviton or Ampere build machine, which crashes on a Raspberry Pi 4 or another Cortex-A72 (ARMv8.0)
+- LSE instructions inside the compiler's **outline-atomics helpers** (`__aarch64_cas4_acq_rel` and friends, which test a flag first) are recognized by their shape and never reported
+- Runtime-detection evidence: an imported `getauxval` / `__getauxval` (and eight other known entry points), an `MRS` read of an ID register, `STT_GNU_IFUNC` symbols, `R_AARCH64_IRELATIVE` relocations
+- NEON (Advanced SIMD) is the aarch64 baseline and is not reported
 
-Needs Python 3.9 or later. No packages to install.
+**Both**
 
-```bash
-curl -sSO https://raw.githubusercontent.com/clearlinetools/wheel-isa-check/v0.3.0/wheel_isa_check.py
-python3 wheel_isa_check.py dist/
-```
+- **`GLIBC_*` version floor** against the wheel's `manylinux_X_Y` / `manylinux2014` tag
+- **SARIF 2.1.0** output for GitHub code scanning
+- macOS, Windows and other ELF machines are counted as skipped, never as checked
 
-### Try it on three wheels from PyPI
+Links:
 
-```bash
-pip download --no-deps --only-binary :all: --python-version 312 --implementation cp --abi cp312 \
-  --platform manylinux_2_34_x86_64 --platform manylinux_2_28_x86_64 --platform manylinux2014_x86_64 \
-  ambers==0.4.5 ipctk==1.6.1 pybase64==1.5.3 -d wheels
-python3 wheel_isa_check.py wheels/
-```
+- **Try offline in your browser (drag-and-drop `.whl` / `.so`, zero upload):** <https://clearlinetools.github.io/wheel-native-abi-guard-lab.html>
+- **Read the 30-wheel PyPI benchmark (x86-64):** <https://clearlinetools.github.io/blog/python-wheel-sigill-avx-check.html>
+- **Benchmark corpus & verification scripts:** <https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/wheel-isa-check>
 
-Output:
-
-```text
-[FLAGGED] ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl — 1 ELF64 checked (GLIBC<=2.34)
-  - FLAGGED: ambers/_ambers.cpython-312-x86_64-linux-gnu.so — Widespread VEX/EVEX vector encoding (97% modern across 351/368 active 4 KiB regions in .text) — high risk of SIGILL on x86-64-v2 CPUs.
-[WARNING] ipctk-1.6.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl — 1 ELF64 checked (GLIBC<=2.14)
-  - WARNING: ipctk.cpython-312-x86_64-linux-gnu.so — VEX/EVEX is 78% of the vector code (122980 instructions) and nothing in this binary can check that AVX is usable (CPUID=20, XGETBV=0, IFUNC=0, IRELATIVE=0, CPU-feature imports=0) — unless the importer checks the CPU first, it crashes with SIGILL on CPUs without AVX.
-[CLEAN] pybase64-1.5.3-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl — 1 ELF64 checked (GLIBC<=2.2.5)
-```
-
-The exit code is 1 because one wheel is flagged. In our benchmark the first two wheels crashed with `SIGILL` under QEMU with a Nehalem CPU model, and the third imported normally.
-
-### GitHub Action
+## Quick Start (GitHub Action)
 
 ```yaml
-name: Check wheels
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  wheel-isa-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # Build your wheels into dist/ here.
-      - uses: clearlinetools/wheel-isa-check@v0.3.0
-        with:
-          path: dist
-          fail-on-warning: "true"
-          fail-on-glibc-mismatch: "true"
+- name: Check built wheels for SIGILL risk (AVX on x86-64, LSE/SVE on aarch64)
+  uses: clearlinetools/wheel-isa-check@v0.4.0
+  with:
+    path: dist/
+    fail-on-glibc-mismatch: "true"
 ```
 
-| Input | Default | Meaning |
-|---|---|---|
-| `path` | `dist` | A `.whl` file, a `.so` file, or a directory |
-| `fail-on-warning` | `false` | Also fail on warnings and on binaries that could not be analysed |
-| `fail-on-glibc-mismatch` | `false` | Also fail when `GLIBC_*` symbol versions exceed the wheel's `manylinux` tag |
-| `sarif-file` | empty | Optional path for a SARIF 2.1.0 file |
-
-The action installs Python 3.12 and runs the same file. To pin the action, replace `v0.3.0` with the full commit SHA of that tag.
-
-## Show results in GitHub code scanning
-
-```yaml
-name: Check wheels
-on: [pull_request]
-permissions:
-  contents: read
-  security-events: write
-jobs:
-  wheel-isa-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # Build your wheels into dist/ here.
-      - uses: clearlinetools/wheel-isa-check@v0.3.0
-        with:
-          path: dist
-          fail-on-warning: "true"
-          sarif-file: wheel-isa.sarif
-      - uses: github/codeql-action/upload-sarif@v4
-        if: always()
-        with:
-          sarif_file: wheel-isa.sarif
-          category: wheel-isa-check
-```
-
-`if: always()` lets the upload run after the check step fails. The upload step needs the `security-events: write` permission. Code scanning is not available on every repository plan, and pull requests from forks get a read-only token. Results point at the wheel file, because a binary has no source line to mark.
-
-From the command line:
+## Quick Start (Local CLI — Zero Dependencies)
 
 ```bash
-python3 wheel_isa_check.py dist/ --sarif wheel-isa.sarif --fail-on-warning
-python3 wheel_isa_check.py dist/ --json
+python3 wheel_isa_check.py dist/*.whl
+python3 wheel_isa_check.py --json --fail-on-warning --fail-on-glibc-mismatch dist/
+python3 wheel_isa_check.py --sarif results.sarif dist/
 ```
 
-| SARIF rule | Level | Verdict |
-|---|---|---|
-| `widespread-avx` | error | flagged |
-| `avx-without-os-guard` | warning | warning |
-| `localized-avx` | warning | warning |
-| `glibc-floor` | warning | reported separately |
-| `unreadable-binary` | error for an archive, warning for one binary inside it | unreadable |
-
-## Verdicts and exit codes
-
-| Verdict | Meaning | Default exit code | With `--fail-on-warning` |
-|---|---|---:|---:|
-| `flagged` | AVX-family code dominates the binary | 1 | 1 |
-| `warning` | AVX-family code is present and no usable CPU check was found | 0 | 1 |
-| `clean` | Neither rule matched | 0 | 0 |
-| unreadable archive | The wheel could not be read | 1 | 1 |
-
-`--fail-on-glibc-mismatch` adds exit code 1 when the highest `GLIBC_*` version needed is above the wheel's `manylinux_X_Y` tag. Exit code 2 is a usage error.
-
-A file such as `module_avx2.so` or `module_avx512.so` is skipped when a baseline `module.so` sits in the same wheel. Mach-O, PE and non-x86-64 ELF files are counted as skipped, never as checked.
-
-## What changed in v0.3.0
-
-### An instruction-length decoder
-
-v0.2.0 searched the code section for byte patterns. A `C5` or `62` byte inside an address or a constant looked like an AVX instruction. v0.3.0 walks every executable section one instruction at a time and counts VEX (`C4`, `C5`) and EVEX (`62`) prefixes only where an instruction starts. The same decoder runs in the browser checker.
-
-The decoder was compared with GNU objdump on 462 binaries. The count of VEX and EVEX vector instructions differs by 0.023% in total, and the count of `xgetbv` is identical in 462 of 462.
-
-### False warnings on safe wheels: 5 of 10 down to 0 of 10
-
-The 19 binaries that v0.2.0 warned about in five safe wheels (numpy, opencv-python-headless, pyarrow, rapidfuzz, scipy) contain no AVX-512 instructions at all once they are decoded properly.
-
-The fix came in two steps, and only the first was decided in advance:
-
-1. The decoder took false warnings from 5 of 10 to 3 of 10.
-2. A list of imported CPU-feature symbols took them from 3 of 10 to 0 of 10. We added it after looking at the three remaining wheels. `libgfortran` gets its CPU check from libgcc's `__cpu_model`, and FFmpeg's libraries get theirs from `av_get_cpu_flags`.
-
-### `--fail-on-warning` now catches the ipctk 1.6.1 pattern
-
-A new rule, `avx-without-os-guard`, warns when at least 75% of the vector code (and at least 32 instructions) is VEX or EVEX and the binary has no `XGETBV`, no IFUNC symbol, no `R_X86_64_IRELATIVE` relocation and no imported CPU-feature symbol. `CPUID` alone does not count, because it cannot tell whether the operating system has enabled AVX.
-
-## Accuracy on 43 real PyPI wheels
-
-Ground truth is an import test under QEMU with a Nehalem CPU model (no AVX). The wheels are unmodified downloads from PyPI, and all 43 SHA-256 hashes match the lists in the [benchmark folder](https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/wheel-isa-check) (`inputs.tsv` and `additional.tsv`).
-
-**Main set: 30 wheels (20 crash with SIGILL, 10 are safe)**
-
-| Version | `flagged` (default exit 1) | `flagged` or `warning` (`--fail-on-warning`) |
-|---|---|---|
-| v0.2.0 | 17 of 20 found, 0 of 10 false | 17 of 20 found, 5 of 10 false |
-| v0.3.0 | 17 of 20 found, 0 of 10 false | 20 of 20 found, 0 of 10 false |
-
-**Additional set: 13 wheels (9 crash, 3 are safe, 1 stops with a clear error and is not scored)**
-
-| Version | `flagged` (default exit 1) | `flagged` or `warning` (`--fail-on-warning`) |
-|---|---|---|
-| v0.2.0 | 8 of 9 found, 1 of 3 false | 8 of 9 found, 1 of 3 false |
-| v0.3.0 | 8 of 9 found, 1 of 3 false | 9 of 9 found, 1 of 3 false |
-
-Python and JavaScript implementations agree on all 43 wheels: 458 binaries, 5,683 compared fields, no difference. Tests: 34 Python unit tests and 16 tests for the browser engine pass.
-
-### Which rules were decided before seeing the results
-
-Please read the table above with this one.
-
-| Rule or evidence | Decided | Effect on these 43 wheels |
-|---|---|---|
-| Instruction-length decoder | In advance. It has no tunable number | False warnings 5 of 10 to 3 of 10 |
-| `widespread-avx`: 80% of vector code, two thirds of active 4 KiB regions, 24 instructions | Unchanged since v0.1.0, but those values were first chosen while looking at the same 30 wheels | 17 of 20 found, 0 of 10 false |
-| `R_X86_64_IRELATIVE` as dispatch evidence | In advance | None. No binary in the set has one |
-| Imported CPU-feature symbols as dispatch evidence | **After the fact**, from the three remaining false warnings | False warnings 3 of 10 to 0 of 10 |
-| `avx-without-os-guard`: 75%, 32 instructions | **After the fact**, designed around ipctk 1.6.1 | 3 more of 20 found, as warnings |
-
-The 43 wheels come from 21 projects and include several versions of the same project. They are not an independent sample, and we have not measured accuracy on other projects.
-
-## How this differs from other tools
-
-From the earlier [30-wheel benchmark](https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/wheel-isa-check), on the same main set:
-
-| Method | Found, out of 20 | False alerts, out of 10 |
-|---|---:|---:|
-| `auditwheel 6.8.2` (ISA warnings) | 0 | 0 |
-| `elfx86exts` (flag any AVX) | 20 | 10 |
-| 26-line `objdump` script, 75% rule | 20 | 2 |
-| 26-line `objdump` script, 90% rule chosen after the fact | 17 | 0 |
-
-`auditwheel` checks library dependencies and glibc symbol versions, which is a different job. A short `objdump` script gets close. What this tool adds is the check for a usable CPU test (`XGETBV` and the rest), and the same check could be added to such a script.
-
-## Limits
-
-- This is a static estimate. It does not prove that an instruction is ever executed, and `clean` does not prove that a wheel is safe. Keep an import test under an emulated baseline CPU, for example QEMU with `-cpu Nehalem`, for releases that matter.
-- Linux x86-64 ELF64 only. Other platforms and architectures are skipped.
-- The thresholds were chosen on the 21 projects in the benchmark. One safe wheel is close to the line: stringzilla 5.3.2 is two 4 KiB regions short of being flagged.
-- Known false flag: imops 0.13.0. Its `*_v3` files have a baseline twin in the same wheel, but the sibling rule only knows names with `avx`, `avx2`, `avx512` and `sse`.
-- The `avx-without-os-guard` warning also appears on ipctk 1.6.2, which is safe. That release checks the CPU in a separate small module before loading the main one, and a per-file check cannot see that. Dropping one project at a time from the benchmark could not confirm the 75% threshold.
-- The imported-symbol list has seven names. Only two of them occur in the benchmark wheels. A library that gets its CPU check through a name that is not on the list can receive a false `localized-avx` warning.
-- An ELF file with no section headers cannot be checked for IFUNC, IRELATIVE, GLIBC versions or imported symbols. The reason text says so.
-- No binary in the benchmark contains an IFUNC symbol or an IRELATIVE relocation, so that evidence is covered by unit tests only.
-
-## Browser checker
-
-The [free browser checker](https://clearlinetools.github.io/wheel-native-abi-guard-lab.html) runs the same decoder and rules on a `.whl` or `.so` you drop into the page. Nothing is uploaded and it keeps working with the network off. Use it for a one-off look at a wheel; use the CLI or the action in a release pipeline.
-
-## Tests
-
-```bash
-python3 -m unittest test_wheel_isa_check.py
-```
-
-## Feedback
-
-Found a false alert or a wheel that crashes and is not reported? [Open an issue](https://github.com/clearlinetools/wheel-isa-check/issues) with the wheel's name, version and file name on PyPI.
-
-## License
-
-MIT License. Clearline Tools.
+Exit codes: `0` no blocking finding, `1` flagged or unreadable archive, `2` usage error. `--fail-on-warning` also blocks on warnings and on binaries that could not be analyzed.
 
 ## pre-commit
 
@@ -231,7 +57,7 @@ Two hooks for [pre-commit](https://pre-commit.com):
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/clearlinetools/wheel-isa-check
-    rev: v0.3.1
+    rev: v0.4.0
     hooks:
       - id: wheel-isa-check        # .whl and .so files that are committed to the repository
       - id: wheel-isa-check-dist   # the wheels you built in dist/
@@ -254,3 +80,61 @@ It fails with a usage error if `dist/` does not exist, and passes if `dist/` hol
 ```
 
 The hooks read files only and make no network requests. The first run installs the hook with pip.
+
+## What the aarch64 check reports
+
+| Verdict | Rule | When |
+|---|---|---|
+| `flagged` (exit 1) | `aarch64-unguarded-ext` | 24 or more LSE / DotProd / I8MM / BF16 / SVE instructions outside outline-atomics helpers, and no runtime-detection evidence in the binary |
+| `warning` | `aarch64-ext-without-guard` | fewer than 24 such instructions, and no runtime-detection evidence |
+| `clean` | — | no such code, or the binary has runtime-detection evidence |
+
+A family is counted from 2 instructions (a single matching word can be data stored in `.text`). SVE is counted when at least 8 words of the SVE encoding space appear together with a `PTRUE` / `WHILE` predicate setup.
+
+## Measured results
+
+**x86-64 — 30 unmodified PyPI wheels, ground truth by running each under QEMU with a Nehalem CPU (unchanged from v0.3.0)**
+
+| | Detected / 20 wheels that crash | False alerts / 10 wheels that run |
+|---|---:|---:|
+| blocking verdict (`flagged`) | 17 | 0 |
+| `flagged` or `warning` | 20 | 0 |
+
+v0.4.0 gives the same result as v0.3.0 on the 43-wheel x86-64 corpus (458 binaries, every reported field compared).
+
+**aarch64 — 34 real PyPI wheels, 402 binaries (latest releases on 2026-12-23: numpy, scipy, pillow, cryptography, pandas, pyarrow, polars, opencv-python-headless, scikit-learn and 25 more)**
+
+| | `flagged` | `warning` |
+|---|---:|---:|
+| 34 wheels / 402 binaries | 0 | 0 |
+
+These wheels were scanned, not executed on an ARMv8.0 CPU. They are current releases of widely used packages, so "no alert" is the expected result, but it is not a measured crash-free rate. 12 of the 34 wheels were kept aside and scanned only after the rules were fixed.
+
+**aarch64 — 11 builds of one C program (clang 18), each run under `qemu-aarch64 -cpu cortex-a72`**
+
+| | Count |
+|---|---:|
+| builds that crash with `SIGILL` and are reported (`flagged` or `warning`) | 7 of 9 |
+| builds that run and are reported | 0 of 2 |
+
+The two crashing builds that are **not** reported show the limits listed below: one has a single LSE instruction, the other is a `-mcpu=neoverse-n1` build that also imports `getauxval` for an unrelated purpose.
+
+The instruction masks were derived from `llvm-mc` and agree with `llvm-objdump` on every count for all binaries of the aarch64 corpus.
+
+## Limits
+
+- **Static heuristic.** It does not prove that an instruction is executed, and `clean` is not a proof of safety. Keep an import test on a baseline CPU or emulator (`qemu-x86_64 -cpu Nehalem`, `qemu-aarch64 -cpu cortex-a72`).
+- **aarch64: any runtime-detection evidence clears the binary.** A `-mcpu=native` build that also calls `getauxval` (for any reason), reads an ID register, or has an IFUNC is reported as `clean`.
+- **aarch64: one instruction is below the threshold.** A binary whose only extension code is a single LSE, DotProd, I8MM or BF16 instruction, or fewer than 8 SVE words, is `clean`.
+- **aarch64: data stored in `.text` can look like code.** Hand-written assembly with tables in `.text` (for example OpenSSL) produces matching words. In the corpus such a library was cleared only because it imports `getauxval`; the same library without that import would be reported.
+- **aarch64: not checked.** Optional ARMv8.0 crypto extensions (AES, PMULL, SHA — absent on the Raspberry Pi 4), CRC32, RCPC, FP16, RDM, SME, pointer authentication, and the difference between SVE and SVE2. `_sve`-style sibling files are not skipped. 32-bit ARM and big-endian aarch64 are skipped.
+- **aarch64: the thresholds (2, 8, 24) were chosen while looking at 22 of the 34 corpus wheels.** There is no public set of aarch64 wheels with a known crash/no-crash result to calibrate against.
+- **x86-64:** the thresholds were tuned on the same products as the benchmark; a warning is not a proof of a crash.
+
+## Feedback & Extended CI Checks
+
+Found an edge case, or interested in multi-platform (`Mach-O` / Windows `.pyd`) release-matrix gating? Open an issue here or visit <https://clearlinetools.github.io/wheel-native-abi-guard-lab.html>.
+
+## License
+
+MIT License — Clearline Tools.

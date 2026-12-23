@@ -1,12 +1,12 @@
 name: "Clearline Wheel ISA Check"
-description: "Zero-dependency check for unguarded AVX/AVX2/AVX-512 (SIGILL risk) and GLIBC floors in Linux x86-64 Python wheels, with SARIF 2.1.0 output."
+description: "Zero-dependency check for unguarded AVX/AVX2/AVX-512 (x86-64) and LSE/DotProd/SVE (aarch64) code (SIGILL risk) and GLIBC floors in Linux Python wheels, with SARIF 2.1.0 output."
 inputs:
   path:
     description: "Path to a .whl file, .so file, or directory of wheels (e.g., dist)"
     required: false
     default: "dist"
   fail-on-warning:
-    description: "Set to 'true' to also fail on localized unguarded AVX-512 warnings"
+    description: "Set to 'true' to also fail on warnings (localized unguarded AVX-512, a few unguarded aarch64 extension instructions) and unreadable binaries"
     required: false
     default: "false"
   fail-on-glibc-mismatch:
