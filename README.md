@@ -222,3 +222,35 @@ Found a false alert or a wheel that crashes and is not reported? [Open an issue]
 ## License
 
 MIT License. Clearline Tools.
+
+## pre-commit
+
+Two hooks for [pre-commit](https://pre-commit.com):
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/clearlinetools/wheel-isa-check
+    rev: v0.3.1
+    hooks:
+      - id: wheel-isa-check        # .whl and .so files that are committed to the repository
+      - id: wheel-isa-check-dist   # the wheels you built in dist/
+```
+
+`wheel-isa-check` runs on commit and receives staged `.whl` and `.so` files, for example vendored or prebuilt binaries. If no such file is staged, pre-commit skips it.
+
+Built wheels are normally not tracked by git, so a commit hook never sees them. `wheel-isa-check-dist` checks the `dist/` directory instead. It is a manual-stage hook, so it runs only when you ask for it, after the build:
+
+```bash
+python -m build
+pre-commit run wheel-isa-check-dist --hook-stage manual
+```
+
+It fails with a usage error if `dist/` does not exist, and passes if `dist/` holds no wheel or library. To use another directory, or to fail on warnings too, set `args`:
+
+```yaml
+      - id: wheel-isa-check-dist
+        args: [--fail-on-warning, wheelhouse]
+```
+
+The hooks read files only and make no network requests. The first run installs the hook with pip.

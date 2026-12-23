@@ -1,0 +1,19 @@
+# pre-commit hooks for wheel-isa-check (https://pre-commit.com).
+# pre-commit installs this repository with pip, so pyproject.toml must sit next to this file.
+- id: wheel-isa-check
+  name: wheel-isa-check
+  description: Check committed Linux x86-64 wheels (.whl) and shared libraries (.so) for widespread AVX/AVX2/AVX-512 code with no CPU check (SIGILL risk).
+  entry: wheel-isa-check
+  language: python
+  files: \.whl$|\.so(\.[0-9]+)*$
+  types: [binary]
+  require_serial: true
+- id: wheel-isa-check-dist
+  name: wheel-isa-check (dist/)
+  description: Check the wheels you built in dist/, which git does not track. Runs only when you ask for the manual stage.
+  entry: wheel-isa-check
+  args: [dist]
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [manual]

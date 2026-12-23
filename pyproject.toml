@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wheel-isa-check"
+dynamic = ["version"]
+description = "Check Linux x86-64 Python wheels and ELF shared libraries for unguarded AVX/AVX2/AVX-512 code (SIGILL risk) and GLIBC floors above the manylinux tag."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Clearline Tools" }]
+keywords = ["wheel", "manylinux", "avx", "sigill", "elf", "packaging", "sarif"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: System :: Archiving :: Packaging",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/clearlinetools/wheel-isa-check"
+Source = "https://github.com/clearlinetools/wheel-isa-check"
+Issues = "https://github.com/clearlinetools/wheel-isa-check/issues"
+
+[project.scripts]
+wheel-isa-check = "wheel_isa_check:main"
+
+[tool.setuptools]
+py-modules = ["wheel_isa_check"]
+
+[tool.setuptools.dynamic]
+version = { attr = "wheel_isa_check.__version__" }
