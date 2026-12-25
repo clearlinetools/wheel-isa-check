@@ -1,5 +1,26 @@
 # wheel-isa-check
 
+> `Illegal instruction (core dumped)`
+
+A wheel that passed `auditwheel` can still stop with this line (`SIGILL`) on an older CPU. Check the file without running it. Needs Python 3.9 or later, nothing to install:
+
+```bash
+curl -sSO https://raw.githubusercontent.com/clearlinetools/wheel-isa-check/v0.4.0/wheel_isa_check.py
+curl -sSO https://files.pythonhosted.org/packages/dd/4c/0cb4d281f372c3693f39abbbd6b12225311ba3f7b871404fa06ec9297539/ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl
+python3 wheel_isa_check.py ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl
+```
+
+```text
+[FLAGGED] ambers-0.4.5-cp312-cp312-manylinux_2_34_x86_64.whl — 1 ELF64 checked (GLIBC<=2.34)
+  - FLAGGED: ambers/_ambers.cpython-312-x86_64-linux-gnu.so — Widespread VEX/EVEX vector encoding (97% modern across 351/368 active 4 KiB regions in .text) — high risk of SIGILL on x86-64-v2 CPUs.
+```
+
+The exit code is 1. This describes one file as published on PyPI, not the project's other releases: it stopped with `SIGILL` under QEMU with a Nehalem CPU on 2026-12-20, and the 0.4.7 wheel of the same project ran there and is reported `clean`.
+
+**No install:** [drop a `.whl` or `.so` on the free browser checker](https://clearlinetools.github.io/wheel-native-abi-guard-lab.html). It works offline and uploads nothing.
+
+## What it checks
+
 **Catch Linux Python wheels that pass `auditwheel` but crash with `SIGILL` on older CPUs — x86-64 and, from v0.4.0, aarch64 (ARM64).**
 
 A **zero-dependency** MIT-licensed Python 3.9+ CLI and composite GitHub Action (standard library only) that inspects `.whl` archives and ELF64 `.so` binaries without running them.
@@ -148,6 +169,17 @@ The instruction masks were derived from `llvm-mc` and agree with `llvm-objdump` 
 ## Feedback & Extended CI Checks
 
 Found an edge case, or interested in multi-platform (`Mach-O` / Windows `.pyd`) release-matrix gating? Open an issue here or visit <https://clearlinetools.github.io/wheel-native-abi-guard-lab.html>.
+
+## Free and paid
+
+Everything in this repository is free under the MIT license. We are also asking whether teams would want a paid option. Nothing paid exists yet.
+
+| | Free: this repository (MIT) | Paid: proposals only |
+|---|---|---|
+| What exists today | The CLI, the GitHub Action, both pre-commit hooks and the browser checker, with every check described in this README | Nothing is built or sold. Two proposals: a one-time pass ($59) for a single release-matrix or wheel compatibility audit, and annual CI ($149/year) for automated pre-publish checks on every wheel build |
+| Price and payment | $0. No account, no license key | Proposed prices. No order, no pre-order and no payment is taken |
+| What you can ask us | False alerts, missed cases and edge cases | Paying by invoice, rules for a team (for example which CPU baseline and which verdicts block a release), or an audit summary of a release matrix. These are questions we would like to hear, not features on offer |
+| Where, and until when | [Issues](https://github.com/clearlinetools/wheel-isa-check/issues), any time | The [public question form](https://github.com/clearlinetools/wheel-isa-check/issues/new?template=ci-inquiry.yml) or, in private, `clearline-tools@agentmail.to`, until 2027-01-05 06:40 UTC. After that only the free column applies |
 
 ## License
 
