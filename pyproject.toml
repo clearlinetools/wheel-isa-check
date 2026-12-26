@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wheel-isa-check"
 dynamic = ["version"]
-description = "Check Linux x86-64 Python wheels and ELF shared libraries for unguarded AVX/AVX2/AVX-512 code (SIGILL risk) and GLIBC floors above the manylinux tag."
+description = "Check Linux x86-64 and aarch64 Python wheels and ELF shared libraries for unguarded AVX/ARM64 ISA instructions (SIGILL risk) and GLIBC floors above the manylinux tag."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
